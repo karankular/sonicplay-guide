@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Bit-Perfect Route</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@500&display=swap">
+<style>
+/* VOICE everyday: explaining a music player to a friend
+   IDEA a route map: the path a song's numbers travel from the file to the DAC
+   PICTURE two routes side by side, ending at two DACs whose displays show 48 vs 44.1 kHz
+   COLOUR land #fbfbf2, sea #bfe3ee, contour brown #a8551b (Android's detour), route magenta #d6127e (SonicPlay), ink #13242e
+   TYPE Overpass 800 + Overpass, Overpass Mono for the DAC display
+   LAYOUT title and one-line answer across the top, the map full width beneath, then plain sections; phone stacks the routes */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef1);--soft:light-dark(#4b5d66,#a9bcc4);--sea:light-dark(#bfe3ee,#123341);--seaInk:light-dark(#0e4b5e,#bfe3ee);--brown:light-dark(#a8551b,#e08a4a);--mag:light-dark(#d6127e,#ff4fae);--card:light-dark(#ffffff,#112630);--rule:light-dark(#dcdcd0,#23414e);--lcd:#0f1c14;--lcdInk:#7dffb0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Overpass,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:19px;color:var(--soft);max-width:60ch}
+.lede b{color:var(--ink)}
+.map{background:var(--sea);border-radius:18px;padding:clamp(18px,3vw,34px);margin-top:26px;display:grid;gap:22px}
+.route{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1.25fr) 120px minmax(0,1fr);align-items:center}
+.label{font-weight:800;font-size:15px;color:var(--seaInk);margin-bottom:8px}
+.stop{background:var(--card);border-radius:12px;padding:12px 14px;border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.stop small{display:block;color:var(--soft);font-size:13.5px;line-height:1.4}
+.stop strong{display:block;font-size:16px}
+.line{height:6px;border-radius:3px;margin:0 8px;position:relative}
+.line::after{content:"";position:absolute;right:-4px;top:50%;width:12px;height:12px;border:6px solid transparent;border-left-color:inherit;transform:translateY(-50%);border-right:0;width:0;height:0}
+.brown{background:var(--brown);border-color:var(--brown);color:var(--brown)}
+.mag{background:var(--mag);border-color:var(--mag);color:var(--mag)}
+.mixer{border:2.5px dashed var(--brown)}
+.mixer ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--soft)}
+.direct{grid-column:2/5;display:flex;align-items:center;gap:10px}
+.direct .line{flex:1}
+.direct span{font-size:13.5px;font-weight:600;color:var(--mag);white-space:nowrap}
+.dac{background:var(--card);border-radius:12px;padding:10px;border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.dac strong{font-size:14px;display:block;margin-bottom:6px}
+.lcd{background:var(--lcd);color:var(--lcdInk);font:500 22px/1 "Overpass Mono",ui-monospace,monospace;border-radius:6px;padding:10px 8px;text-align:center;white-space:nowrap}
+.lcd.off{color:#ffb38a}
+.dac small{display:block;font-size:12.5px;color:var(--soft);margin-top:6px;line-height:1.35}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
+.list{display:grid;gap:14px;margin-top:6px}
+.item{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
+.item p{margin:0;color:var(--soft);font-size:15.5px}
+.item h3{color:var(--ink)}
+.rule{border-top:1px solid var(--rule)}
+.photo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.cell{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px}
+.cell b{display:block;font-size:15px;margin-bottom:4px}
+.cell span{font-size:14.5px;color:var(--soft);display:block;line-height:1.45}
+.nums{font-family:"Overpass Mono",ui-monospace,monospace;font-size:13.5px;color:var(--seaInk);background:var(--sea);border-radius:8px;padding:10px 12px;margin:10px 0 14px;overflow-x:auto;white-space:nowrap}
+.nums i{font-style:normal;color:var(--brown)}
+.verdict{background:var(--sea);border-radius:14px;padding:18px 20px;max-width:76ch}
+.verdict p{margin:0;color:var(--seaInk)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px 28px;margin-top:8px}
+.gloss div{border-top:2px solid var(--rule);padding-top:8px}
+.gloss b{display:block}
+.gloss span{color:var(--soft);font-size:15px}
+footer{color:var(--soft);font-size:14px}
+@media(max-width:820px){
+.route{grid-template-columns:minmax(0,1fr);gap:0}
+.line{width:6px;height:26px;margin:0 auto}
+.line::after{right:50%;top:auto;bottom:-4px;transform:translateX(50%);border:6px solid transparent;border-top-color:inherit;border-bottom:0}
+.direct{grid-column:auto;flex-direction:column;gap:4px}
+.direct .line{flex:none;height:60px}
+.two,.photo{grid-template-columns:minmax(0,1fr)}
+.dac{max-width:240px;margin:0 auto;width:100%}
+}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<h1>The bit-perfect route</h1>
+<p class="lede">What SonicPlay does, in one sentence: <b>it gets your song to the USB DAC exactly as it is stored in the file</b>, instead of letting Android change it on the way.</p>
+
+<div class="map" aria-label="Two routes from a song file to a USB DAC">
+  <div>
+    <div class="label">How almost every Android music app plays to a USB DAC</div>
+    <div class="route">
+      <div class="stop"><strong>Song file</strong><small>FLAC, 44.1 kHz, 16-bit</small></div>
+      <div class="line brown" aria-hidden="true"></div>
+      <div class="stop mixer"><strong>Android's mixer</strong>
+        <ul><li>converts the rate to 48 kHz</li><li>mixes in notification sounds</li><li>turns volume down by changing the numbers</li></ul></div>
+      <div class="line brown" aria-hidden="true"></div>
+      <div class="dac"><strong>USB DAC</strong><div class="lcd off">48.0 kHz</div><small>not the song's rate</small></div>
+    </div>
+  </div>
+  <div>
+    <div class="label">How SonicPlay plays with Bit-Perfect on</div>
+    <div class="route">
+      <div class="stop"><strong>Song file</strong><small>FLAC, 44.1 kHz, 16-bit</small></div>
+      <div class="direct"><div class="line mag" aria-hidden="true"></div><span>straight over USB, untouched</span></div>
+      <div class="dac"><strong>USB DAC</strong><div class="lcd">44.1 kHz</div><small>the song's own rate</small></div>
+    </div>
+  </div>
+</div>
+</div>
+</section>
+
+<section class="band rule">
+<div class="wrap two">
+<div>
+<h2>What "bit-perfect" means</h2>
+<p>A digital song is a long list of numbers. A CD-quality file holds 44,100 numbers per second for each ear (the <b>sample rate</b>), and each number has 16 bits of detail (the <b>bit depth</b>). A hi-res file just has more of them, for example 96,000 per second with 24 bits each.</p>
+<div class="nums">file → 0.2071 0.2133 0.2190 0.2242 …<br>DAC&nbsp; → 0.2071 0.2133 0.2190 0.2242 …</div>
+<p><b>Bit-perfect</b> means the DAC, the part that turns those numbers into the electrical signal your headphones play, receives every number exactly as it is in the file. Same values, same rate, nothing added, nothing removed.</p>
+<p>Think of it as handing someone the original photo instead of a copy that was resized and re-saved along the way.</p>
+</div>
+<div>
+<h2>What Android does to the sound</h2>
+<p>Android was built so that every app can make sound at the same time. To do that, all audio goes through one shared <b>mixer</b> before it reaches any speaker, headphone or DAC.</p>
+<div class="nums">file → 0.2071 0.2133 0.2190 0.2242 …<br>DAC&nbsp; → <i>0.2068 0.2129 0.2187 0.2236</i> …</div>
+<div class="list">
+  <div class="item"><div class="dot brown">1</div><div><h3>One rate for everything</h3><p>The mixer runs at a single rate, usually 48 kHz. A 44.1 kHz song is recalculated to 48 kHz, so the numbers become new estimated values.</p></div></div>
+  <div class="item"><div class="dot brown">2</div><div><h3>Other sounds join in</h3><p>Notifications, keyboard clicks and other apps are mixed into the same stream.</p></div></div>
+  <div class="item"><div class="dot brown">3</div><div><h3>Volume and effects change the numbers</h3><p>Turning the volume down, or any system equalizer, works by changing every number.</p></div></div>
+  <div class="item"><div class="dot brown">4</div><div><h3>The way around it depends on the phone</h3><p>Android 14 added a bit-perfect mode for USB DACs, but only if the phone maker switched it on. Many phones never did. Android also has no idea what DSD is.</p></div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band rule">
+<div class="wrap">
+<h2>What SonicPlay does about it</h2>
+<p>SonicPlay brings its own USB audio driver, so it does not need the phone maker's permission to be bit-perfect.</p>
+<div class="photo">
+  <div class="cell"><b>Takes the DAC directly</b><span>With Bit-Perfect on, SonicPlay claims the USB DAC for itself and sends the song's numbers straight to it, skipping Android's mixer.</span></div>
+  <div class="cell"><b>Changes the DAC's rate per song</b><span>A 44.1 kHz song plays at 44.1, the next 96 kHz song at 96. The DAC's own display confirms it.</span></div>
+  <div class="cell"><b>Volume without touching the music</b><span>Your phone's volume keys can drive the DAC's own hardware volume, so the numbers in the music stay untouched.</span></div>
+  <div class="cell"><b>Real DSD</b><span>DSD files (DSF, DFF) go to the DAC as native DSD or DoP, whichever the DAC takes, or are converted cleanly to PCM if it takes neither.</span></div>
+  <div class="cell"><b>Shows you the proof</b><span>The audio info screen shows every step from file to DAC and says whether anything changed the sound.</span></div>
+  <div class="cell"><b>Music players too</b><span>On FiiO, HiBy and similar players whose own output follows each song's rate, SonicPlay measures it and shows Bit-Perfect without a USB DAC.</span></div>
+</div>
+</div>
+</section>
+
+<section class="band rule">
+<div class="wrap two">
+<div>
+<h2>The honest small print</h2>
+<div class="list">
+  <div class="item"><div class="dot mag">!</div><div><h3>One app holds the DAC</h3><p>While SonicPlay plays bit-perfect, other apps can't use that DAC at the same time. Turn Bit-Perfect off to share it.</p></div></div>
+  <div class="item"><div class="dot mag">!</div><div><h3>No equalizer in bit-perfect</h3><p>An equalizer changes the numbers, so it switches off. You choose: exact sound, or tuned sound.</p></div></div>
+  <div class="item"><div class="dot mag">!</div><div><h3>Bluetooth can't be bit-perfect</h3><p>Bluetooth compresses the music to send it (SBC, AAC, LDAC and so on), so the numbers always change. Bit-perfect needs a wired USB DAC.</p></div></div>
+  <div class="item"><div class="dot mag">!</div><div><h3>The phone speaker goes through the mixer</h3><p>Bit-perfect is about the DAC. The built-in speaker always uses Android's mixer.</p></div></div>
+</div>
+</div>
+<div>
+<h2>Will you hear the difference?</h2>
+<div class="verdict"><p>Sometimes, and it depends on the phone. Good rate conversion is hard to hear; poor conversion, mixing and digital volume can add a little harshness or noise. What bit-perfect gives you for sure is certainty: your DAC gets the real file, does its own conversion the way its designers intended, plays DSD as DSD, and its display shows the song's true rate.</p></div>
+<h2 style="margin-top:26px">Beyond bit-perfect</h2>
+<p>SonicPlay is also a full music player: lossless formats including FLAC, ALAC, APE, WavPack and DSD, headphone correction EQ for over 1000 headphones, playing music from a PC or NAS over Wi-Fi, a tag editor, Android Auto, Chromecast and Wi-Fi Sync.</p>
+</div>
+</div>
+</section>
+
+<section class="band rule">
+<div class="wrap">
+<h2>Words worth knowing</h2>
+<div class="gloss">
+  <div><b>DAC</b><span>Digital-to-analog converter: turns the numbers into the signal headphones play. Phones have one inside; audiophiles add a better one over USB.</span></div>
+  <div><b>Sample rate</b><span>How many numbers per second: 44.1 kHz for CD, up to 384 kHz and more for hi-res.</span></div>
+  <div><b>Bit depth</b><span>How much detail each number has: 16-bit for CD, 24 or 32-bit for hi-res.</span></div>
+  <div><b>Resampling</b><span>Recalculating a song to a different rate, which replaces the original numbers with estimates.</span></div>
+  <div><b>DSD</b><span>A different way of storing audio, used on SACDs, with millions of 1-bit samples per second.</span></div>
+  <div><b>DoP</b><span>"DSD over PCM": a way to send DSD to a DAC disguised as ordinary audio, which the DAC unpacks.</span></div>
+</div>
+</div>
+</section>
+
+<footer class="band rule"><div class="wrap">SonicPlay is free on Google Play. Bit-Perfect is in Settings, and works with USB Audio Class 1 and 2 DACs.</div></footer>
+</body>
+</html>
