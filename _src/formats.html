@@ -1,0 +1,75 @@
+<!--
+slug: formats
+title: Play FLAC, ALAC, APE, WavPack, DSD and Hi-Res Audio on Android
+h1: Every lossless and hi-res format, on Android
+description: Which audio formats play on Android and how: FLAC, ALAC, WAV, AIFF, APE (Monkey's Audio), WavPack, DSF and DFF up to 768 kHz and DSD512, plus MP3, AAC, OGG and Opus.
+crumb: Audio formats
+-->
+<p class="intro">Android plays MP3 and FLAC out of the box, but many audiophile formats are hit and miss: ALAC depends on the phone's maker, APE and WavPack aren't supported at all, and DSD needs special handling. This page lists what SonicPlay plays and the limits that matter.</p>
+
+<div class="answer">
+  <b class="label">Short answer</b>
+  <p>SonicPlay plays FLAC, ALAC, WAV, AIFF, APE, WavPack, DSF and DFF, plus MP3, AAC/M4A, OGG Vorbis and Opus. PCM goes up to 768&nbsp;kHz and 32-bit, DSD up to DSD512. Through a USB DAC in bit-perfect mode, each file reaches the DAC at its own sample rate.</p>
+</div>
+
+<h2 id="table">Supported formats</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Format</th><th>Files</th><th>Type</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FLAC</strong></td><td class="num">.flac</td><td><span class="tag l">Lossless</span></td><td>Up to 768&nbsp;kHz and 32-bit. Gapless.</td></tr>
+      <tr><td><strong>ALAC</strong></td><td class="num">.m4a</td><td><span class="tag l">Lossless</span></td><td>Apple Lossless. SonicPlay has its own decoder, so it plays even on phones whose built-in decoder fails.</td></tr>
+      <tr><td><strong>WAV</strong></td><td class="num">.wav</td><td><span class="tag l">Lossless</span></td><td>Uncompressed PCM, including 32-bit float. Tags and cover art are read.</td></tr>
+      <tr><td><strong>AIFF</strong></td><td class="num">.aiff, .aif</td><td><span class="tag l">Lossless</span></td><td>Uncompressed PCM, common in Apple libraries. Tags and cover art are read.</td></tr>
+      <tr><td><strong>APE</strong></td><td class="num">.ape</td><td><span class="tag l">Lossless</span></td><td>Monkey's Audio, 8 to 32-bit and float. See the compression-level note below.</td></tr>
+      <tr><td><strong>WavPack</strong></td><td class="num">.wv</td><td><span class="tag l">Lossless</span></td><td>Including hi-res files. Seeking works.</td></tr>
+      <tr><td><strong>DSF</strong></td><td class="num">.dsf</td><td><span class="tag d">DSD</span></td><td>DSD64 to DSD512, as native DSD, DoP or PCM. <a href="/dsd-on-android/">How DSD playback works</a>.</td></tr>
+      <tr><td><strong>DFF</strong></td><td class="num">.dff</td><td><span class="tag d">DSD</span></td><td>As DSF. DST-compressed DFF files aren't supported.</td></tr>
+      <tr><td><strong>MP3</strong></td><td class="num">.mp3</td><td><span class="tag y">Compressed</span></td><td>Including files with very large embedded tags and covers.</td></tr>
+      <tr><td><strong>AAC</strong></td><td class="num">.m4a, .mp4, .aac</td><td><span class="tag y">Compressed</span></td><td>iTunes and most store downloads.</td></tr>
+      <tr><td><strong>OGG Vorbis</strong></td><td class="num">.ogg</td><td><span class="tag y">Compressed</span></td><td></td></tr>
+      <tr><td><strong>Opus</strong></td><td class="num">.opus</td><td><span class="tag y">Compressed</span></td><td></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="hires">Sample rates and bit depths</h2>
+<p>For PCM formats, SonicPlay plays everything from 44.1&nbsp;kHz CD audio up to 768&nbsp;kHz, and from 16-bit up to 32-bit integer and floating point. What your DAC actually receives depends on the output:</p>
+<ul>
+  <li><strong>USB DAC in bit-perfect mode:</strong> the file's own rate and resolution, as long as the DAC accepts it. If a file's rate is above what the DAC takes (say 384&nbsp;kHz on a 192&nbsp;kHz DAC), SonicPlay converts it to the DAC's highest matching rate and shows that in the signal path. <a href="/usb-dac-android/">Set up a USB DAC</a>.</li>
+  <li><strong>Phone speaker, headphone jack or Bluetooth:</strong> Android's mixer converts everything to the phone's own rate, often 48&nbsp;kHz. Bluetooth then compresses it again with its own codec. <a href="/bit-perfect.html">Why Android does this</a>.</li>
+</ul>
+<p>Files with more than two channels, such as 5.1 surround, are mixed down to stereo when the DAC is stereo, rather than refused.</p>
+
+<h2 id="ape">APE (Monkey's Audio) compression levels</h2>
+<p>Monkey's Audio has five compression levels. The higher ones save a little space but take much more processing to decode, which matters on a phone:</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Level</th><th>Plays in SonicPlay</th></tr></thead>
+    <tbody>
+      <tr><td>Fast, Normal, High</td><td>Always</td></tr>
+      <tr><td>Extra High</td><td>Up to 192&nbsp;kHz</td></tr>
+      <tr><td>Insane</td><td>Up to 48&nbsp;kHz</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Above those limits, a phone can't decode the file fast enough to play without gaps, so SonicPlay tells you instead of stuttering. Re-encoding such files at High, or converting them to FLAC, keeps them lossless and makes them play everywhere.</p>
+
+<h2 id="tags">Tags, covers and lyrics</h2>
+<p>SonicPlay reads titles, artists, albums, track numbers and embedded cover art from all the formats above, including DSD files, WAV and AIFF, which many players show as "Unknown". It also reads ReplayGain values and embedded or <code>.lrc</code> synced lyrics. The built-in tag editor can fix titles, artists, albums, years and covers for single songs or whole albums.</p>
+
+<h2 id="questions">Common questions</h2>
+<div class="faq">
+  <details>
+    <summary>Why doesn't my phone's own player show APE or WavPack files?</summary>
+    <p>Android has no decoders for them, and its media scanner often ignores them. SonicPlay finds and decodes them itself, from the music folders you choose.</p>
+  </details>
+  <details>
+    <summary>My ALAC files show as MP3 or won't play in other apps</summary>
+    <p>Android sometimes labels ALAC files wrongly, and some phones' ALAC decoders fail on hi-res files. SonicPlay checks the file's actual contents and uses its own ALAC decoder.</p>
+  </details>
+  <details>
+    <summary>Is converting to FLAC a good idea?</summary>
+    <p>FLAC is lossless, so converting from APE, WavPack, WAV or AIFF keeps every bit of the audio, and FLAC plays nearly everywhere. Converting lossy formats like MP3 to FLAC doesn't improve them; it just makes the files bigger.</p>
+  </details>
+</div>

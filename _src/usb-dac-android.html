@@ -1,0 +1,87 @@
+<!--
+slug: usb-dac-android
+title: How to Use a USB DAC on Android for Bit-Perfect Playback
+h1: How to use a USB DAC on Android, bit-perfect
+description: Set up a USB DAC on an Android phone so music plays bit-perfect at its own sample rate: cables, the USB permission, bit-perfect mode, volume, and how to check it works.
+crumb: USB DAC setup
+-->
+<p class="intro">Plugging a USB DAC into an Android phone is easy. Getting the phone to send your music to it <em>unchanged</em>, at each song's own sample rate, takes one extra step. This guide walks through it with SonicPlay, a free music player built for exactly this.</p>
+
+<div class="answer">
+  <b class="label">Short answer</b>
+  <p>Connect the DAC, install SonicPlay, allow it to use the DAC when Android asks, then turn on <span class="path">Settings → Audio Output → Bit-Perfect Mode</span>. Play a CD-quality song: your DAC's display should read 44.1&nbsp;kHz, not 48&nbsp;kHz. No root needed.</p>
+</div>
+
+<nav class="toc" aria-label="On this page">
+  <b>On this page</b>
+  <ol>
+    <li><a href="#need">What you need</a></li>
+    <li><a href="#setup">Set it up, step by step</a></li>
+    <li><a href="#check">Check that it's really bit-perfect</a></li>
+    <li><a href="#volume">Volume with a USB DAC</a></li>
+    <li><a href="#trouble">If something isn't right</a></li>
+  </ol>
+</nav>
+
+<h2 id="need">What you need</h2>
+<ul>
+  <li><strong>An Android phone or tablet running Android 10 or newer</strong> with a USB-C port. Older micro-USB phones work through a USB OTG adapter.</li>
+  <li><strong>A USB DAC.</strong> Any DAC that follows the USB Audio Class standard (UAC1 or UAC2) works. That covers almost every dongle DAC (the small ones with a headphone socket on a short cable) and most desktop DACs.</li>
+  <li><strong>The right cable.</strong> Dongles usually plug straight into USB-C. A desktop DAC with a USB-B or USB-A input needs a USB-C OTG cable or adapter. Desktop DACs that take power over USB may need their own power supply when used with a phone.</li>
+  <li><strong>SonicPlay</strong>, free on <a href="https://play.google.com/store/apps/details?id=com.sonicwave.player">Google Play</a>.</li>
+</ul>
+
+<h2 id="setup">Set it up, step by step</h2>
+<ol class="steps">
+  <li><b class="t">Install SonicPlay and choose your music</b><p>On first launch, pick the folders that hold your music. SonicPlay reads FLAC, ALAC, WAV, AIFF, APE, WavPack, DSD and the common compressed formats.</p></li>
+  <li><b class="t">Plug in the DAC</b><p>Android notices a USB audio device and asks whether SonicPlay may use it. Allow it. You can tick the option to always open SonicPlay for this DAC, so you aren't asked each time.</p></li>
+  <li><b class="t">Turn on Bit-Perfect Mode</b><p>Open <span class="path">Settings → Audio Output → Bit-Perfect Mode</span>. The switch is only available while a USB DAC is connected. With it on, SonicPlay sends audio to the DAC directly instead of through Android's mixer.</p></li>
+  <li><b class="t">Play a song and look at the DAC</b><p>If your DAC has a display or a sample-rate light, it should now show the song's own rate: 44.1&nbsp;kHz for a CD rip, 96 or 192&nbsp;kHz for a hi-res download, or a DSD rate for DSD files.</p></li>
+</ol>
+
+<p>Why the extra step matters: without it, Android's audio mixer converts everything to one shared rate, usually 48&nbsp;kHz, before the DAC sees it. <a href="/bit-perfect.html">Here's the full explanation of what Android does to the sound.</a></p>
+
+<h2 id="check">Check that it's really bit-perfect</h2>
+<p>Don't take it on trust. On the Now Playing screen, tap the quality badge at the top to open <strong>Audio Info</strong>. Its <strong>Signal path</strong> lists every stage the music passes through, from the file to the DAC. When all of them pass the samples through unchanged, it says <strong>Bit-perfect</strong>.</p>
+<p>If something changes the sound, the signal path names it. Common reasons:</p>
+<ul>
+  <li><strong>Bit-Perfect Mode is off,</strong> so the music goes through Android's mixer.</li>
+  <li><strong>The file's rate is higher than the DAC accepts.</strong> A 192&nbsp;kHz file on a DAC that tops out at 96&nbsp;kHz is converted down to 96&nbsp;kHz, the closest rate the DAC takes, rather than sent through Android at 48&nbsp;kHz. The signal path shows the conversion.</li>
+  <li><strong>The file has more channels than the DAC.</strong> A surround file is mixed down to stereo for a stereo DAC, and the signal path says so.</li>
+</ul>
+
+<h2 id="volume">Volume with a USB DAC</h2>
+<p>In bit-perfect mode SonicPlay never lowers the volume by changing the audio data, because that would no longer be bit-perfect. The volume is set on the DAC itself:</p>
+<ul>
+  <li><strong>DAC with its own volume buttons or knob:</strong> use those. The phone stays out of the way.</li>
+  <li><strong>Dongle without buttons:</strong> turn on <span class="path">Settings → Audio Quality → Use DAC hardware volume</span>. The phone's volume keys then set the DAC's own hardware volume, and the audio data stays untouched.</li>
+</ul>
+<p>Each DAC also gets its own settings under <span class="path">Home → DAC configuration</span>: a safe startup volume, a maximum volume, hardware volume on or off, and how DSD is delivered. SonicPlay remembers them per DAC, so switching between a dongle and a desktop DAC needs no fiddling.</p>
+
+<h2 id="trouble">If something isn't right</h2>
+<div class="faq">
+  <details>
+    <summary>My DAC still shows 48 kHz</summary>
+    <p>Check that Bit-Perfect Mode is on and that you allowed SonicPlay to use the DAC. If you declined the permission, unplug the DAC, plug it back in and allow it. Reinstalling or updating from outside Google Play also resets the permission, so replug after that too.</p>
+  </details>
+  <details>
+    <summary>No sound after plugging in</summary>
+    <p>Unplug and replug the DAC, then allow SonicPlay when Android asks. Some desktop DACs need their own power when connected to a phone. Phones with weak USB ports can also drop power-hungry DACs; a powered OTG hub or a different adapter usually helps.</p>
+  </details>
+  <details>
+    <summary>Other apps can't play through the DAC</summary>
+    <p>In bit-perfect mode SonicPlay has the DAC to itself, which is what keeps the audio untouched. Turn Bit-Perfect Mode off, or close SonicPlay by swiping it away, and other apps can use the DAC again.</p>
+  </details>
+  <details>
+    <summary>The equalizer is greyed out</summary>
+    <p>That's expected. Any equalizer changes the audio, so it's switched off while Bit-Perfect Mode is on. Turn bit-perfect off to use the equalizer, AutoEQ headphone correction or ReplayGain.</p>
+  </details>
+  <details>
+    <summary>Is Bluetooth or the headphone jack bit-perfect?</summary>
+    <p>On normal phones, no. The built-in headphone jack goes through Android's mixer, and Bluetooth re-encodes the audio with its own codec. On some dedicated music players whose built-in output follows each song's rate, SonicPlay measures this and shows Bit-perfect when it really is.</p>
+  </details>
+  <details>
+    <summary>My DAC behaves strangely</summary>
+    <p>Open <span class="path">Settings → Audio Output → Diagnostic report</span>. It creates a report about the DAC and how SonicPlay talks to it, ready to email to the developer in one tap.</p>
+  </details>
+</div>

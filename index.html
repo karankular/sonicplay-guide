@@ -418,6 +418,15 @@ section { padding: 96px 0; }
 .free-side { display: grid; gap: 22px; }
 .free-side .card { gap: 10px; }
 
+/* guides */
+.guides { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.guide { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; transition: border-color .15s ease, transform .15s ease; }
+.guide:hover { border-color: var(--brand); transform: translateY(-2px); }
+.guide b { font: 700 19px/1.25 var(--display); letter-spacing: -0.01em; }
+.guide span:last-child { color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
+.g-k { font: 700 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.pill-link { margin-top: 20px; font-weight: 600; }
+
 /* faq */
 .faq { max-width: 860px; }
 .faq details { border-bottom: 1px solid var(--line); }
@@ -445,6 +454,7 @@ footer a { color: var(--ink-2); }
   .hero .wrap, .pillar, .pillar:nth-child(even), .free { grid-template-columns: minmax(0, 1fr); }
   .pillar:nth-child(even) .pillar-copy { order: 0; }
   .grid { grid-template-columns: repeat(2, 1fr); }
+  .guides { grid-template-columns: repeat(2, 1fr); }
   .nav { display: none; }
   .top .btn { margin-left: auto; }
   .pillar { padding: 30px; }
@@ -466,6 +476,7 @@ footer a { color: var(--ink-2); }
   .dac .knob { width: 36px; height: 36px; margin-top: 10px; }
   .dac .knob::after { transform-origin: 50% 12px; }
   .grid { grid-template-columns: 1fr; }
+  .guides { grid-template-columns: 1fr; }
   .route { grid-template-columns: 1fr; gap: 14px; }
   .route .note { grid-column: 1; }
   .free-list { grid-template-columns: 1fr 1fr; }
@@ -497,6 +508,7 @@ footer a { color: var(--ink-2); }
       <a href="#why">Bit-perfect</a>
       <a href="#features">Features</a>
       <a href="#reviews">Reviews</a>
+      <a href="#guides">Guides</a>
       <a href="#faq">Questions</a>
     </nav>
     <a class="btn small" href="https://play.google.com/store/apps/details?id=com.sonicwave.player">Get the app</a>
@@ -509,7 +521,7 @@ footer a { color: var(--ink-2); }
 <section class="hero">
   <div class="wrap">
     <div>
-      <span class="eyebrow">Music player for Android &amp; USB DACs</span>
+      <span class="eyebrow">Bit-perfect music player for Android &amp; USB DACs</span>
       <h1>Hear the file. <em>Not the phone.</em></h1>
       <p class="lede">Android quietly resamples almost everything you play to 48&nbsp;kHz. SonicPlay goes around that and sends your music to the DAC exactly as it was recorded &mdash; bit for bit, at its own sample rate, with native DSD.</p>
       <div class="cta">
@@ -615,7 +627,7 @@ footer a { color: var(--ink-2); }
       <article class="pillar">
         <div class="pillar-copy">
           <span class="eyebrow">USB output</span>
-          <h3>Bit-perfect, and you can check it.</h3>
+          <h3>Bit-perfect USB DAC output you can check.</h3>
           <p>SonicPlay runs its own USB audio driver for UAC1 and UAC2 DACs, from small dongles to desktop units. The signal path shows every stage the music passes, so "bit-perfect" is something you can read, not something you take on trust.</p>
           <ul class="ticks">
             <li>PCM up to 768&nbsp;kHz and 32-bit, at each song's own rate</li>
@@ -623,6 +635,7 @@ footer a { color: var(--ink-2); }
             <li>Remembers settings per DAC: startup volume, volume limit, DSD mode</li>
             <li>Surround and mono files mixed down cleanly for stereo DACs</li>
           </ul>
+          <p class="pill-link"><a href="usb-dac-android/">How to set up a USB DAC on Android &rarr;</a></p>
         </div>
         <div class="sig" aria-label="Example signal path">
           <div class="sig-row"><span class="k">Source</span><span class="v">FLAC &middot; 96.0 kHz &middot; 24-bit</span><span class="s">original</span></div>
@@ -637,13 +650,14 @@ footer a { color: var(--ink-2); }
       <article class="pillar">
         <div class="pillar-copy">
           <span class="eyebrow">DSD</span>
-          <h3>Real DSD, the way your DAC wants it.</h3>
+          <h3>Native DSD and DoP, the way your DAC wants it.</h3>
           <p>DSD files go to the DAC as native DSD where the DAC supports it, as DoP where it doesn't, or converted to clean PCM as a last resort. SonicPlay picks per file and per DAC, so a format your DAC can't take never comes out as noise.</p>
           <ul class="ticks">
             <li>DSF and DFF files, DSD64 up to DSD512</li>
             <li>Unplug the DAC mid-song and it carries on from the speaker</li>
             <li>Embedded tags and cover art read from DSD files too</li>
           </ul>
+          <p class="pill-link"><a href="dsd-on-android/">How DSD playback works on Android &rarr;</a></p>
         </div>
         <div class="ladder" aria-label="How SonicPlay sends DSD">
           <div class="rung"><b>Native</b><span><strong>Raw DSD to the DAC.</strong> The DAC shows 2.8, 5.6 or 11.2&nbsp;MHz.</span></div>
@@ -655,7 +669,7 @@ footer a { color: var(--ink-2); }
       <article class="pillar">
         <div class="pillar-copy">
           <span class="eyebrow">Formats</span>
-          <h3>Plays your whole collection.</h3>
+          <h3>FLAC, ALAC, APE, WavPack, DSD: your whole collection.</h3>
           <p>Lossless or not, old rips or new hi-res downloads, SonicPlay reads what you have &mdash; including formats many players skip, like Monkey's Audio (APE) and WavPack.</p>
           <div class="specs">
             <div class="spec"><b>768 kHz</b><span>highest PCM rate</span></div>
@@ -675,6 +689,7 @@ footer a { color: var(--ink-2); }
             <span><i style="background:var(--dsd)"></i>DSD</span>
             <span><i style="background:var(--lossy)"></i>Compressed</span>
           </div>
+          <p class="pill-link"><a href="formats/">Every supported format and its limits &rarr;</a></p>
         </div>
       </article>
     </div>
@@ -835,6 +850,23 @@ footer a { color: var(--ink-2); }
   </div>
 </section>
 
+<!-- GUIDES -->
+<section id="guides" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Guides</span>
+      <h2>Bit-perfect audio on Android, explained.</h2>
+      <p class="lede">Plain answers to the questions people ask most about USB DACs, DSD and hi-res files on Android.</p>
+    </div>
+    <div class="guides">
+      <a class="guide" href="bit-perfect.html"><span class="g-k">Explainer</span><b>Why your DAC shows 48&nbsp;kHz on Android</b><span>What bit-perfect means and what Android does to the sound.</span></a>
+      <a class="guide" href="usb-dac-android/"><span class="g-k">Setup</span><b>How to use a USB DAC on Android</b><span>Cables, permission, bit-perfect mode and volume.</span></a>
+      <a class="guide" href="dsd-on-android/"><span class="g-k">DSD</span><b>How to play DSD on Android</b><span>Native DSD, DoP or PCM, and what your DAC needs.</span></a>
+      <a class="guide" href="formats/"><span class="g-k">Formats</span><b>Every lossless and hi-res format</b><span>FLAC, ALAC, APE, WavPack, DSD and hi-res limits.</span></a>
+    </div>
+  </div>
+</section>
+
 <!-- FAQ -->
 <section id="faq" style="padding-top:24px">
   <div class="wrap">
@@ -861,7 +893,7 @@ footer a { color: var(--ink-2); }
       </details>
       <details>
         <summary>Can I still use the equalizer?</summary>
-        <p>Yes. Any effect &mdash; EQ, ReplayGain, crossfade &mdash; changes the samples, so while one is on the signal path shows the music as processed rather than bit-perfect. Switch them off and the untouched path is back.</p>
+        <p>Yes, with Bit-Perfect Mode off. Any effect &mdash; EQ, ReplayGain, crossfade &mdash; changes the samples, so all of them are switched off while Bit-Perfect Mode is on. Turn it off to use the equalizer and AutoEQ headphone correction; turn it back on for the untouched path.</p>
       </details>
       <details>
         <summary>What does it cost?</summary>
@@ -887,7 +919,7 @@ footer a { color: var(--ink-2); }
 <footer>
   <div class="wrap">
     <span>SonicPlay &middot; made by Karan Kular</span>
-    <span><a href="bit-perfect.html">Bit-perfect explained</a> &nbsp;&middot;&nbsp; <a href="mailto:kbkular.inf@gmail.com">Contact</a> &nbsp;&middot;&nbsp; <a href="https://play.google.com/store/apps/details?id=com.sonicwave.player">Google Play</a></span>
+    <span><a href="bit-perfect.html">Bit-perfect explained</a> &nbsp;&middot;&nbsp; <a href="usb-dac-android/">USB DAC setup</a> &nbsp;&middot;&nbsp; <a href="dsd-on-android/">DSD on Android</a> &nbsp;&middot;&nbsp; <a href="formats/">Formats</a> &nbsp;&middot;&nbsp; <a href="mailto:kbkular.inf@gmail.com">Contact</a> &nbsp;&middot;&nbsp; <a href="https://play.google.com/store/apps/details?id=com.sonicwave.player">Google Play</a></span>
   </div>
 </footer>
 

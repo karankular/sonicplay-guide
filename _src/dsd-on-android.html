@@ -1,0 +1,99 @@
+<!--
+slug: dsd-on-android
+title: How to Play DSD Files on Android: Native DSD, DoP or PCM
+h1: How to play DSD on Android
+description: Play DSF and DFF files on Android, from DSD64 to DSD512. How native DSD, DoP and DSD-to-PCM work, what your USB DAC needs, and how to set it up in SonicPlay.
+crumb: DSD on Android
+-->
+<p class="intro">DSD is the format of SACDs and many high-resolution downloads. Android has no built-in support for it, so how your DSD files sound depends entirely on the player. Here's how it works, and how to get real DSD into your DAC.</p>
+
+<div class="answer">
+  <b class="label">Short answer</b>
+  <p>Android can't pass DSD through its own audio system. To hear DSD as DSD you need a USB DAC that supports it and a player that talks to the DAC directly. In SonicPlay: connect the DAC, turn on <span class="path">Settings → Audio Output → Bit-Perfect Mode</span>, and leave <span class="path">Settings → Audio Quality → DSD output</span> on <strong>Auto</strong>. Your DAC's display will show DSD instead of a PCM rate.</p>
+</div>
+
+<nav class="toc" aria-label="On this page">
+  <b>On this page</b>
+  <ol>
+    <li><a href="#what">What DSD is</a></li>
+    <li><a href="#ways">Three ways to play it: Native, DoP, PCM</a></li>
+    <li><a href="#rates">DSD rates and what your DAC needs</a></li>
+    <li><a href="#setup">Set it up in SonicPlay</a></li>
+    <li><a href="#questions">Common questions</a></li>
+  </ol>
+</nav>
+
+<h2 id="what">What DSD is</h2>
+<p>Most digital audio (PCM) stores the sound as numbers: 44,100 or more samples a second, each 16 to 32 bits deep. DSD works differently. It stores a single bit, millions of times a second, and the density of ones and zeros traces the waveform. DSD files come as <code>.dsf</code> or <code>.dff</code>.</p>
+<p>Because it isn't PCM, Android's audio system can't handle DSD at all. A player has three options, and they make a real difference to what reaches your DAC.</p>
+
+<h2 id="ways">Three ways to play it: Native, DoP, PCM</h2>
+<h3>Native DSD</h3>
+<p>The player sends the raw DSD bitstream through the DAC's own DSD input. Nothing is converted or wrapped. This needs a DAC that offers a native DSD interface over USB, and a player with its own USB driver, because Android has none for DSD.</p>
+<h3>DoP (DSD over PCM)</h3>
+<p>The player packs the DSD bits into what looks like ordinary PCM audio, with marker bytes the DAC recognises. The DAC spots the markers, unpacks the DSD and plays it as DSD. Most DSD-capable USB DACs support DoP. The PCM "carrier" runs at one sixteenth of the DSD rate, so the DAC must accept that PCM rate, and it only works if the data arrives untouched. Send DoP through Android's mixer, or to a DAC that doesn't understand it, and you get noise.</p>
+<h3>DSD converted to PCM</h3>
+<p>The player converts DSD to high-resolution PCM itself. It works on every output, including the phone speaker, wired headphones and Bluetooth, but the DAC receives PCM, not DSD.</p>
+
+<h2 id="rates">DSD rates and what your DAC needs</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>DSD rate</th><th>PCM rate needed for DoP</th><th>Typical source</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag d">DSD64</span></td><td class="num">2.8 MHz</td><td class="num">176.4 kHz</td><td>SACD rips, most DSD downloads</td></tr>
+      <tr><td><span class="tag d">DSD128</span></td><td class="num">5.6 MHz</td><td class="num">352.8 kHz</td><td>Hi-res DSD downloads</td></tr>
+      <tr><td><span class="tag d">DSD256</span></td><td class="num">11.2 MHz</td><td class="num">705.6 kHz</td><td>Studio and specialist labels</td></tr>
+      <tr><td><span class="tag d">DSD512</span></td><td class="num">22.6 MHz</td><td class="num">1,411.2 kHz</td><td>Rare, mostly test files</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>The last column is why DSD256 and DSD512 rarely work as DoP: few DACs accept PCM rates that high. For those files, native DSD is the way, if your DAC offers it. Otherwise a good player converts them to PCM rather than sending something the DAC can't decode.</p>
+
+<h2 id="setup">Set it up in SonicPlay</h2>
+<ol class="steps">
+  <li><b class="t">Connect your USB DAC</b><p>Allow SonicPlay to use it when Android asks. <a href="/usb-dac-android/">The USB DAC setup guide</a> covers cables and permissions.</p></li>
+  <li><b class="t">Turn on Bit-Perfect Mode</b><p><span class="path">Settings → Audio Output → Bit-Perfect Mode</span>. Native DSD and DoP only travel over SonicPlay's direct USB connection.</p></li>
+  <li><b class="t">Choose how DSD is sent</b><p><span class="path">Settings → Audio Quality → DSD output</span> has four choices, explained below. <strong>Auto</strong> is the safe default.</p></li>
+  <li><b class="t">Play a DSF or DFF file</b><p>Your DAC's display should show DSD (often as DSD64, 2.8&nbsp;MHz or similar). The signal path in Audio Info shows how the file was delivered.</p></li>
+</ol>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>DSD output</th><th>What SonicPlay does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Auto</strong></td><td>Decides per file. Uses DoP when the DAC is in bit-perfect mode and accepts that file's DoP rate. Uses native DSD only for DACs where it has been tested. Otherwise converts to PCM, so a file the DAC can't take never comes out as noise.</td></tr>
+      <tr><td><strong>DoP</strong></td><td>Always sends DoP. Only choose this if you know your DAC supports DoP.</td></tr>
+      <tr><td><strong>Native</strong></td><td>Sends the raw DSD stream to DACs that offer a native DSD interface. If a file can't be sent natively, it plays as PCM instead.</td></tr>
+      <tr><td><strong>PCM</strong></td><td>Always converts DSD to PCM. Works with every DAC and output.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Use different DACs? Each one can have its own DSD setting under <span class="path">Home → DAC configuration</span>, which overrides the main setting for that DAC only.</p>
+
+<h2 id="questions">Common questions</h2>
+<div class="faq">
+  <details>
+    <summary>Can I play DSD without a USB DAC?</summary>
+    <p>Yes. Through the phone speaker, wired headphones or Bluetooth, SonicPlay converts DSD to PCM automatically, so every DSD file plays. You just don't get DSD itself out of the phone, because Android can't output it.</p>
+  </details>
+  <details>
+    <summary>What happens if I unplug the DAC during a DSD song?</summary>
+    <p>Playback carries on from the phone's own speaker, converted to PCM. Plug the DAC back in and SonicPlay returns to DSD.</p>
+  </details>
+  <details>
+    <summary>My DAC plays noise with DSD files</summary>
+    <p>The DAC is receiving DoP or native DSD it doesn't understand. Set <span class="path">DSD output</span> back to <strong>Auto</strong>, or to <strong>PCM</strong> for that DAC under DAC configuration.</p>
+  </details>
+  <details>
+    <summary>Does SonicPlay read DSD tags and album art?</summary>
+    <p>Yes. Titles, artists, albums and embedded cover art are read from both DSF and DFF files.</p>
+  </details>
+  <details>
+    <summary>Can it play SACD ISO files?</summary>
+    <p>Not directly. Extract the ISO to DSF or DFF files first with a desktop tool, then copy those to your phone. DFF files compressed with DST, which some SACD rips use, aren't supported either; extract them without DST compression.</p>
+  </details>
+  <details>
+    <summary>Is DSD better than high-resolution PCM?</summary>
+    <p>That's a long-running debate, and recordings matter far more than the format. What a player can guarantee is that the file reaches your DAC as it was made, whichever format you prefer.</p>
+  </details>
+</div>
