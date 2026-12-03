@@ -1,183 +1,840 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Bit-Perfect Route</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SonicPlay</title>
+<meta name="description" content="A bit-perfect music player for Android. Plays your files exactly as they are through USB DACs, with native DSD, AutoEQ, home servers and Android Auto. Free, no ads.">
+<meta property="og:title" content="SonicPlay">
+<meta property="og:description" content="Bit-perfect music for Android and USB DACs. Free, no ads, no account.">
+<meta name="theme-color" content="#1A73E8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231A73E8'/%3E%3Cpath transform='translate(9 4)' fill='%23fff' d='M30 8v22.5c-1.2-.7-2.6-1.1-4.1-1.1-4.3 0-7.8 3.5-7.8 7.8s3.5 7.8 7.8 7.8 7.8-3.5 7.8-7.8V14h5.2V8z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@500&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-/* VOICE everyday: explaining a music player to a friend
-   IDEA a route map: the path a song's numbers travel from the file to the DAC
-   PICTURE two routes side by side, ending at two DACs whose displays show 48 vs 44.1 kHz
-   COLOUR land #fbfbf2, sea #bfe3ee, contour brown #a8551b (Android's detour), route magenta #d6127e (SonicPlay), ink #13242e
-   TYPE Overpass 800 + Overpass, Overpass Mono for the DAC display
-   LAYOUT title and one-line answer across the top, the map full width beneath, then plain sections; phone stacks the routes */
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef1);--soft:light-dark(#4b5d66,#a9bcc4);--sea:light-dark(#bfe3ee,#123341);--seaInk:light-dark(#0e4b5e,#bfe3ee);--brown:light-dark(#a8551b,#e08a4a);--mag:light-dark(#d6127e,#ff4fae);--card:light-dark(#ffffff,#112630);--rule:light-dark(#dcdcd0,#23414e);--lcd:#0f1c14;--lcdInk:#7dffb0}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Overpass,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1180px;margin:0 auto}
-h1{font-weight:800;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
-h2{font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
-h3{font-size:18px;margin:0 0 6px}
-p{margin:0 0 12px;max-width:68ch}
-.lede{font-size:19px;color:var(--soft);max-width:60ch}
-.lede b{color:var(--ink)}
-.map{background:var(--sea);border-radius:18px;padding:clamp(18px,3vw,34px);margin-top:26px;display:grid;gap:22px}
-.route{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1.25fr) 120px minmax(0,1fr);align-items:center}
-.label{font-weight:800;font-size:15px;color:var(--seaInk);margin-bottom:8px}
-.stop{background:var(--card);border-radius:12px;padding:12px 14px;border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent)}
-.stop small{display:block;color:var(--soft);font-size:13.5px;line-height:1.4}
-.stop strong{display:block;font-size:16px}
-.line{height:6px;border-radius:3px;margin:0 8px;position:relative}
-.line::after{content:"";position:absolute;right:-4px;top:50%;width:12px;height:12px;border:6px solid transparent;border-left-color:inherit;transform:translateY(-50%);border-right:0;width:0;height:0}
-.brown{background:var(--brown);border-color:var(--brown);color:var(--brown)}
-.mag{background:var(--mag);border-color:var(--mag);color:var(--mag)}
-.mixer{border:2.5px dashed var(--brown)}
-.mixer ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--soft)}
-.direct{grid-column:2/5;display:flex;align-items:center;gap:10px}
-.direct .line{flex:1}
-.direct span{font-size:13.5px;font-weight:600;color:var(--mag);white-space:nowrap}
-.dac{background:var(--card);border-radius:12px;padding:10px;border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent)}
-.dac strong{font-size:14px;display:block;margin-bottom:6px}
-.lcd{background:var(--lcd);color:var(--lcdInk);font:500 22px/1 "Overpass Mono",ui-monospace,monospace;border-radius:6px;padding:10px 8px;text-align:center;white-space:nowrap}
-.lcd.off{color:#ffb38a}
-.dac small{display:block;font-size:12.5px;color:var(--soft);margin-top:6px;line-height:1.35}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
-.list{display:grid;gap:14px;margin-top:6px}
-.item{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
-.dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
-.item p{margin:0;color:var(--soft);font-size:15.5px}
-.item h3{color:var(--ink)}
-.rule{border-top:1px solid var(--rule)}
-.photo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
-.cell{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px}
-.cell b{display:block;font-size:15px;margin-bottom:4px}
-.cell span{font-size:14.5px;color:var(--soft);display:block;line-height:1.45}
-.nums{font-family:"Overpass Mono",ui-monospace,monospace;font-size:13.5px;color:var(--seaInk);background:var(--sea);border-radius:8px;padding:10px 12px;margin:10px 0 14px;overflow-x:auto;white-space:nowrap}
-.nums i{font-style:normal;color:var(--brown)}
-.verdict{background:var(--sea);border-radius:14px;padding:18px 20px;max-width:76ch}
-.verdict p{margin:0;color:var(--seaInk)}
-.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px 28px;margin-top:8px}
-.gloss div{border-top:2px solid var(--rule);padding-top:8px}
-.gloss b{display:block}
-.gloss span{color:var(--soft);font-size:15px}
-footer{color:var(--soft);font-size:14px}
-@media(max-width:820px){
-.route{grid-template-columns:minmax(0,1fr);gap:0}
-.line{width:6px;height:26px;margin:0 auto}
-.line::after{right:50%;top:auto;bottom:-4px;transform:translateX(50%);border:6px solid transparent;border-top-color:inherit;border-bottom:0}
-.direct{grid-column:auto;flex-direction:column;gap:4px}
-.direct .line{flex:none;height:60px}
-.two,.photo{grid-template-columns:minmax(0,1fr)}
-.dac{max-width:240px;margin:0 auto;width:100%}
+:root {
+  --brand: #1A73E8;
+  --brand-deep: #1559b8;
+  --bg: #f5f8fc;
+  --surface: #ffffff;
+  --surface-2: #eaf1fb;
+  --ink: #0c1626;
+  --ink-2: #4a5a73;
+  --line: #d9e3f0;
+  --accent: #1559b8;
+  --accent-soft: #e3eefd;
+  --hires: #9a6f00;
+  --lossless: #2a7d36;
+  --dsd: #8a3aa0;
+  --warn: #b25d00;
+  --lossy: #5f7180;
+  --shadow: 0 1px 2px rgba(12,22,38,.06), 0 12px 32px -12px rgba(12,22,38,.18);
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #070c16;
+    --surface: #0f1829;
+    --surface-2: #142139;
+    --ink: #e7eef9;
+    --ink-2: #9aaac4;
+    --line: #20304c;
+    --accent: #8AB4F8;
+    --accent-soft: #11264a;
+    --hires: #FFD54A;
+    --lossless: #74d07f;
+    --dsd: #cf8be0;
+    --warn: #ffab4c;
+    --lossy: #9fb1bf;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 16px 40px -16px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #070c16;
+  --surface: #0f1829;
+  --surface-2: #142139;
+  --ink: #e7eef9;
+  --ink-2: #9aaac4;
+  --line: #20304c;
+  --accent: #8AB4F8;
+  --accent-soft: #11264a;
+  --hires: #FFD54A;
+  --lossless: #74d07f;
+  --dsd: #cf8be0;
+  --warn: #ffab4c;
+  --lossy: #9fb1bf;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 16px 40px -16px rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 17px/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); }
+img, svg { display: block; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.08; text-wrap: balance; margin: 0; letter-spacing: -0.02em; }
+p { margin: 0; }
+.wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
+.eyebrow {
+  font: 700 12px/1 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.lede { color: var(--ink-2); font-size: 19px; max-width: 58ch; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
+
+/* ---------- top bar ---------- */
+.top {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+.top .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 800 20px/1 var(--display); letter-spacing: -0.02em; }
+.brand svg { width: 32px; height: 32px; }
+.nav { display: flex; gap: 22px; margin-left: auto; }
+.nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 15px; }
+.nav a:hover { color: var(--ink); }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 12px 20px; border-radius: 999px;
+  background: var(--brand); color: #fff; text-decoration: none;
+  font: 600 16px/1 var(--body);
+  box-shadow: 0 8px 20px -8px rgba(26,115,232,.7);
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.btn:hover { background: var(--brand-deep); transform: translateY(-1px); }
+.btn svg { width: 18px; height: 18px; }
+.btn.small { padding: 9px 16px; font-size: 14px; }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn.ghost:hover { background: var(--surface-2); }
+
+/* ---------- hero ---------- */
+.hero { padding: 72px 0 56px; position: relative; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: -20% -10% auto auto; width: 70%; height: 120%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 22%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; position: relative; }
+.hero h1 { font-size: clamp(44px, 6.4vw, 80px); font-weight: 800; margin: 18px 0 22px; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+.proof { display: flex; gap: 26px; flex-wrap: wrap; margin-top: 34px; color: var(--ink-2); font-size: 15px; }
+.proof b { display: block; color: var(--ink); font: 700 24px/1.1 var(--display); }
+.proof .stars { color: #f5b301; letter-spacing: 2px; }
+
+/* the rig: phone + cable + DAC */
+.rig { position: relative; display: flex; align-items: center; justify-content: center; gap: 0; min-height: 560px; }
+.phone {
+  width: 268px; aspect-ratio: 9 / 19; border-radius: 40px; padding: 10px;
+  background: #0b0f17; box-shadow: 0 0 0 1.5px #2a3345, 0 40px 80px -30px rgba(10,20,40,.55);
+  position: relative; z-index: 2;
+}
+.screen {
+  height: 100%; border-radius: 31px; overflow: hidden; position: relative;
+  background: linear-gradient(180deg, #2a1640 0%, #120a1e 55%, #0a0710 100%);
+  color: #fff; display: flex; flex-direction: column; padding: 30px 18px 18px;
+}
+.screen .handle { width: 36px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.35); margin: 0 auto 14px; }
+.cover {
+  aspect-ratio: 1; border-radius: 14px; position: relative; overflow: hidden;
+  background:
+    radial-gradient(60% 60% at 30% 30%, #ff7ab8 0%, transparent 60%),
+    radial-gradient(50% 55% at 75% 70%, #5b8cff 0%, transparent 60%),
+    radial-gradient(40% 40% at 70% 20%, #ffd36e 0%, transparent 60%),
+    linear-gradient(135deg, #3b1c6e, #1a0f33);
+  box-shadow: 0 18px 30px -18px rgba(0,0,0,.8);
+}
+.cover::after {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.06) 0 1px, transparent 1px 7px);
+}
+.np-title { font: 700 18px/1.2 var(--display); margin-top: 16px; }
+.np-artist { color: rgba(255,255,255,.65); font-size: 13px; margin-top: 2px; }
+.chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 12px; }
+.chip {
+  font: 700 9.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+  padding: 5px 7px; border-radius: 6px; border: 1px solid currentColor;
+}
+.chip.bp { color: #6fb0ff; background: rgba(33,150,243,.14); }
+.chip.hr { color: #FFD700; background: rgba(255,215,0,.12); }
+.chip.ll { color: #7fe08a; background: rgba(76,175,80,.14); }
+.chip.ds { color: #d79ae6; background: rgba(171,71,188,.18); }
+.np-source { font: 500 11px/1.4 var(--mono); color: rgba(255,255,255,.7); margin-top: 10px; }
+.seek { height: 3px; background: rgba(255,255,255,.18); border-radius: 2px; margin-top: 16px; position: relative; }
+.seek i { position: absolute; inset: 0 62% 0 0; background: #fff; border-radius: 2px; }
+.seek i::after { content: ""; position: absolute; right: -5px; top: -4px; width: 11px; height: 11px; border-radius: 50%; background: #fff; }
+.times { display: flex; justify-content: space-between; font: 500 10px/1 var(--mono); color: rgba(255,255,255,.55); margin-top: 7px; }
+.controls { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding: 0 6px; }
+.controls svg { width: 22px; height: 22px; fill: rgba(255,255,255,.85); }
+.controls .play { width: 54px; height: 54px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.controls .play svg { fill: #120a1e; width: 22px; height: 22px; }
+
+.cable { width: 90px; height: 120px; margin: 0 -6px; position: relative; z-index: 1; flex: none; }
+.cable path { fill: none; stroke: #2c3a52; stroke-width: 6; stroke-linecap: round; }
+.cable .pulse { stroke: var(--brand); stroke-width: 3; stroke-dasharray: 10 22; animation: flow 1.4s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -64; } }
+
+.dac {
+  width: 180px; padding: 18px 16px 16px; border-radius: 18px; position: relative; z-index: 2;
+  background: linear-gradient(160deg, #3a4253, #1b212c 60%, #141922);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 30px 60px -28px rgba(10,20,40,.6);
+  color: #c9d3e3;
+}
+.dac .maker { font: 700 9px/1 var(--mono); letter-spacing: .3em; color: #8c97ab; }
+.lcd {
+  margin-top: 10px; border-radius: 8px; padding: 12px 12px 10px;
+  background: #0d1b14; box-shadow: inset 0 0 0 1px #24372b, inset 0 6px 14px rgba(0,0,0,.6);
+  font-family: var(--mono); color: #7dffa9; text-shadow: 0 0 8px rgba(125,255,169,.55);
+}
+.lcd .rate { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+.lcd .fmt { font-size: 10.5px; letter-spacing: .12em; margin-top: 6px; opacity: .85; }
+.dac .knob {
+  width: 44px; height: 44px; border-radius: 50%; margin: 14px auto 0;
+  background: radial-gradient(circle at 35% 30%, #6c7689, #262c38 70%);
+  box-shadow: 0 4px 10px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.2);
+  position: relative;
+}
+.dac .knob::after { content: ""; position: absolute; left: 50%; top: 6px; width: 2px; height: 9px; background: #dfe6f2; transform: translateX(-50%) rotate(-30deg); transform-origin: 50% 16px; }
+.match {
+  position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  font: 600 13px/1 var(--body); color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px;
+  box-shadow: var(--shadow);
+}
+.match .dot { width: 8px; height: 8px; border-radius: 50%; background: #2aa84a; box-shadow: 0 0 0 4px rgba(42,168,74,.18); }
+
+/* ---------- sections ---------- */
+section { padding: 96px 0; }
+.sec-head { display: grid; gap: 16px; max-width: 760px; margin-bottom: 48px; }
+.sec-head h2 { font-size: clamp(34px, 4.4vw, 54px); font-weight: 800; }
+
+/* the problem */
+.routes { display: grid; gap: 18px; }
+.route {
+  display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px 26px;
+}
+.route.good { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); box-shadow: var(--shadow); }
+.route .who { font: 700 18px/1.2 var(--display); }
+.route .who small { display: block; font: 500 13px/1.4 var(--body); color: var(--ink-2); margin-top: 4px; }
+.path { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.node {
+  border-radius: 12px; padding: 10px 14px; background: var(--surface-2);
+  font-size: 14px; color: var(--ink-2); line-height: 1.3;
+}
+.node b { display: block; font: 700 16px/1.2 var(--mono); color: var(--ink); }
+.node.bad b { color: var(--warn); }
+.node.ok b { color: var(--accent); }
+.arrow { width: 28px; height: 12px; flex: none; color: var(--ink-2); }
+.route .note { grid-column: 2; color: var(--ink-2); font-size: 15px; }
+.more-link { margin-top: 22px; font-weight: 600; }
+
+/* pillars */
+.pillars { display: grid; gap: 22px; }
+.pillar {
+  display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 44px;
+}
+.pillar:nth-child(even) { grid-template-columns: 1fr 1.1fr; }
+.pillar:nth-child(even) .pillar-copy { order: 2; }
+.pillar h3 { font-size: clamp(28px, 3vw, 38px); font-weight: 800; margin: 12px 0 14px; }
+.pillar p { color: var(--ink-2); max-width: 52ch; }
+.ticks { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; }
+.ticks li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; font-size: 16px; }
+.ticks li::before {
+  content: ""; width: 18px; height: 18px; margin-top: 4px; border-radius: 50%;
+  background: var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.6 2.6L13 6.5' fill='none' stroke='%231A73E8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;
+}
+
+/* signal path panel */
+.sig {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 8px 20px 18px;
+  font-size: 14px;
+}
+.sig-row { display: grid; grid-template-columns: 92px 1fr auto; gap: 12px; align-items: baseline; padding: 12px 0; border-bottom: 1px dashed var(--line); }
+.sig-row:last-of-type { border-bottom: 0; }
+.sig-row .k { font: 700 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); }
+.sig-row .v { font-weight: 500; }
+.sig-row .s { font: 700 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--lossless); }
+.verdict {
+  margin-top: 10px; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--accent);
+  font: 700 13px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+}
+.verdict span:last-child { font: 500 13px/1.3 var(--body); letter-spacing: 0; text-transform: none; color: var(--ink-2); text-align: right; }
+
+/* DSD ladder */
+.ladder { display: grid; gap: 10px; }
+.rung {
+  display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+}
+.rung b { font: 700 16px/1 var(--mono); color: var(--dsd); }
+.rung span { font-size: 14px; color: var(--ink-2); }
+.rung span strong { color: var(--ink); font-weight: 600; }
+
+/* formats */
+.formats { display: flex; flex-wrap: wrap; gap: 8px; }
+.fmt {
+  font: 700 13px/1 var(--mono); padding: 10px 12px; border-radius: 10px;
+  border: 1.5px solid currentColor; background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.fmt.l { color: var(--lossless); }
+.fmt.d { color: var(--dsd); }
+.fmt.y { color: var(--lossy); }
+.fmt-legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 18px; font-size: 13px; color: var(--ink-2); }
+.fmt-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.specs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 22px; }
+.spec { border-radius: 14px; background: var(--bg); border: 1px solid var(--line); padding: 14px 16px; }
+.spec b { display: block; font: 700 26px/1.1 var(--display); }
+.spec span { font-size: 13px; color: var(--ink-2); }
+
+/* feature grid */
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.card .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.card .ico svg { width: 22px; height: 22px; }
+.card h3 { font-size: 22px; font-weight: 700; }
+.card p { color: var(--ink-2); font-size: 15.5px; }
+.card ul { margin: 4px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14.5px; display: grid; gap: 5px; }
+.card .tag { align-self: flex-start; font: 700 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--hires); border: 1px solid currentColor; padding: 5px 8px; border-radius: 6px; }
+
+/* reviews */
+.reviews-band { background: var(--surface); border-block: 1px solid var(--line); }
+.rating { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; margin-bottom: 44px; }
+.rating .big { font: 800 84px/1 var(--display); letter-spacing: -0.04em; }
+.rating .stars { color: #f5b301; font-size: 26px; letter-spacing: 3px; }
+.rating .meta { color: var(--ink-2); font-size: 15px; }
+.quotes { columns: 3 300px; column-gap: 18px; }
+.quote {
+  break-inside: avoid; margin: 0 0 18px; padding: 24px; border-radius: 20px;
+  background: var(--bg); border: 1px solid var(--line);
+}
+.quote.feature { background: var(--brand); border-color: var(--brand); color: #fff; }
+.quote.feature figcaption, .quote.feature .qs { color: rgba(255,255,255,.85); }
+.quote blockquote { margin: 10px 0 16px; font-size: 16.5px; line-height: 1.55; }
+.quote.feature blockquote { font: 600 21px/1.35 var(--display); letter-spacing: -0.01em; }
+.qs { color: #f5b301; letter-spacing: 2px; font-size: 14px; }
+.quote figcaption { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); font-weight: 500; }
+.avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 13px/1 var(--body); color: #fff; flex: none; }
+.source-note { color: var(--ink-2); font-size: 13px; margin-top: 8px; }
+
+/* free + privacy */
+.free { display: grid; grid-template-columns: 1.2fr 1fr; gap: 22px; }
+.free-main {
+  border-radius: 28px; padding: 44px; color: #fff; position: relative; overflow: hidden;
+  background: linear-gradient(140deg, #1A73E8 0%, #1559b8 55%, #0e3f8a 100%);
+}
+.free-main::after { content: ""; position: absolute; right: -80px; bottom: -80px; width: 280px; height: 280px; border-radius: 50%; border: 36px solid rgba(255,255,255,.08); }
+.free-main h2 { font-size: clamp(32px, 4vw, 48px); font-weight: 800; }
+.free-main p { color: rgba(255,255,255,.86); margin-top: 16px; max-width: 46ch; }
+.free-list { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 10px 26px; margin-top: 28px; font: 600 15px/1.3 var(--body); }
+.free-list span::before { content: "✓  "; color: #bfe0ff; }
+.free-side { display: grid; gap: 22px; }
+.free-side .card { gap: 10px; }
+
+/* faq */
+.faq { max-width: 860px; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary {
+  list-style: none; cursor: pointer; padding: 22px 40px 22px 0; position: relative;
+  font: 700 20px/1.3 var(--display); letter-spacing: -0.01em;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: "+"; position: absolute; right: 4px; top: 18px; font: 400 28px/1 var(--body); color: var(--accent); transition: transform .2s ease;
+}
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { color: var(--ink-2); padding: 0 0 22px; max-width: 70ch; }
+
+/* final cta + footer */
+.final { text-align: center; padding: 110px 0; }
+.final h2 { font-size: clamp(38px, 5.4vw, 68px); font-weight: 800; }
+.final p { color: var(--ink-2); margin: 16px auto 32px; max-width: 48ch; }
+footer { border-top: 1px solid var(--line); padding: 30px 0 44px; color: var(--ink-2); font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+footer a { color: var(--ink-2); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .hero .wrap, .pillar, .pillar:nth-child(even), .free { grid-template-columns: 1fr; }
+  .pillar:nth-child(even) .pillar-copy { order: 0; }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .nav { display: none; }
+  .top .btn { margin-left: auto; }
+  .pillar { padding: 30px; }
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  section { padding: 72px 0; }
+  .hero { padding-top: 44px; }
+  .rig { transform: scale(.82); transform-origin: top center; min-height: 0; margin-bottom: -90px; }
+  .grid { grid-template-columns: 1fr; }
+  .route { grid-template-columns: 1fr; gap: 14px; }
+  .route .note { grid-column: 1; }
+  .free-list { grid-template-columns: 1fr 1fr; }
+  .free-main { padding: 32px; }
+  .sig-row { grid-template-columns: 80px 1fr; }
+  .sig-row .s { grid-column: 2; }
+}
+@media (max-width: 420px) {
+  .rig { transform: scale(.66); margin-bottom: -190px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cable .pulse { animation: none; }
+  .btn { transition: none; }
 }
 </style>
 </head>
 <body>
-<section class="band">
-<div class="wrap">
-<h1>The bit-perfect route</h1>
-<p class="lede">What SonicPlay does, in one sentence: <b>it gets your song to the USB DAC exactly as it is stored in the file</b>, instead of letting Android change it on the way.</p>
 
-<div class="map" aria-label="Two routes from a song file to a USB DAC">
-  <div>
-    <div class="label">How almost every Android music app plays to a USB DAC</div>
-    <div class="route">
-      <div class="stop"><strong>Song file</strong><small>FLAC, 44.1 kHz, 16-bit</small></div>
-      <div class="line brown" aria-hidden="true"></div>
-      <div class="stop mixer"><strong>Android's mixer</strong>
-        <ul><li>converts the rate to 48 kHz</li><li>mixes in notification sounds</li><li>turns volume down by changing the numbers</li></ul></div>
-      <div class="line brown" aria-hidden="true"></div>
-      <div class="dac"><strong>USB DAC</strong><div class="lcd off">48.0 kHz</div><small>not the song's rate</small></div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="SonicPlay home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1A73E8"/><path transform="translate(9 4)" fill="#fff" d="M30 8v22.5c-1.2-.7-2.6-1.1-4.1-1.1-4.3 0-7.8 3.5-7.8 7.8s3.5 7.8 7.8 7.8 7.8-3.5 7.8-7.8V14h5.2V8z"/></svg>
+      SonicPlay
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#why">Bit-perfect</a>
+      <a href="#features">Features</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <a class="btn small" href="https://play.google.com/store/apps/details?id=com.sonicwave.player">Get the app</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Music player for Android &amp; USB DACs</span>
+      <h1>Hear the file. <em>Not the phone.</em></h1>
+      <p class="lede">Android quietly resamples almost everything you play to 48&nbsp;kHz. SonicPlay goes around that and sends your music to the DAC exactly as it was recorded &mdash; bit for bit, at its own sample rate, with native DSD.</p>
+      <div class="cta">
+        <a class="btn" href="https://play.google.com/store/apps/details?id=com.sonicwave.player">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.2 2.6 13.6 12l-9.4 9.4c-.4-.2-.7-.7-.7-1.3V3.9c0-.6.3-1.1.7-1.3zm10.6 10.6 2.4 2.4-11 6.3 8.6-8.7zm4.2-2.3 2.6 1.5c.8.5.8 1.6 0 2.1l-2.6 1.5-2.7-2.7 2.7-2.4zM6.2 2.1l11 6.3-2.4 2.4-8.6-8.7z"/></svg>
+          Get it on Google Play
+        </a>
+        <a class="btn ghost" href="#why">How bit-perfect works</a>
+      </div>
+      <div class="proof">
+        <div><b>4.7 <span class="stars" aria-hidden="true">★</span></b>287 reviews</div>
+        <div><b>10K+</b>downloads</div>
+        <div><b>Free</b>no ads, no account</div>
+      </div>
+    </div>
+
+    <div class="rig" aria-label="SonicPlay on a phone, connected to a USB DAC whose display shows the song's own sample rate">
+      <div class="phone">
+        <div class="screen">
+          <div class="handle"></div>
+          <div class="cover" role="img" aria-label="Album cover"></div>
+          <div class="np-title">Neon Harbour</div>
+          <div class="np-artist">The Low Tides &middot; Night Ferry</div>
+          <div class="chips">
+            <span class="chip bp">Bit-Perfect</span>
+            <span class="chip hr" id="chipHiRes">Hi-Res</span>
+            <span class="chip ll" id="chipKind">Lossless</span>
+          </div>
+          <div class="np-source" id="npSource">FLAC &middot; 96.0 kHz &middot; 24-bit</div>
+          <div class="seek"><i></i></div>
+          <div class="times"><span>1:42</span><span>4:31</span></div>
+          <div class="controls" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+            <div class="play"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></div>
+            <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </div>
+        </div>
+      </div>
+      <svg class="cable" viewBox="0 0 90 120" aria-hidden="true">
+        <path d="M2 70 C 40 70, 40 40, 88 46"/>
+        <path class="pulse" d="M2 70 C 40 70, 40 40, 88 46"/>
+      </svg>
+      <div class="dac">
+        <div class="maker">USB DAC</div>
+        <div class="lcd" aria-live="polite">
+          <div class="rate" id="lcdRate">96.0 kHz</div>
+          <div class="fmt" id="lcdFmt">PCM &middot; 24 BIT</div>
+        </div>
+        <div class="knob"></div>
+      </div>
+      <div class="match"><span class="dot"></span><span id="matchText">DAC shows the file's own rate</span></div>
     </div>
   </div>
-  <div>
-    <div class="label">How SonicPlay plays with Bit-Perfect on</div>
-    <div class="route">
-      <div class="stop"><strong>Song file</strong><small>FLAC, 44.1 kHz, 16-bit</small></div>
-      <div class="direct"><div class="line mag" aria-hidden="true"></div><span>straight over USB, untouched</span></div>
-      <div class="dac"><strong>USB DAC</strong><div class="lcd">44.1 kHz</div><small>the song's own rate</small></div>
+</section>
+
+<!-- WHY -->
+<section id="why">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Why bit-perfect matters</span>
+      <h2>Your DAC says 48&nbsp;kHz. Your file says 44.1.</h2>
+      <p class="lede">Plug a USB DAC into an Android phone and play a CD-quality song in most apps. The DAC's display reads 48&nbsp;kHz, because Android's audio mixer converts every app's sound to one shared rate before it leaves the phone. Your music has been changed before your DAC ever sees it.</p>
+    </div>
+    <div class="routes">
+      <div class="route">
+        <div class="who">Most Android apps<small>Through Android's mixer</small></div>
+        <div class="path">
+          <div class="node"><b>44.1 kHz</b>your FLAC</div>
+          <svg class="arrow" viewBox="0 0 28 12" aria-hidden="true"><path d="M0 6h24m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <div class="node bad"><b>resampled</b>Android mixer</div>
+          <svg class="arrow" viewBox="0 0 28 12" aria-hidden="true"><path d="M0 6h24m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <div class="node bad"><b>48.0 kHz</b>DAC display</div>
+        </div>
+        <p class="note">Shared with notifications and every other app, converted to one rate, volume applied in software. DSD can't pass at all.</p>
+      </div>
+      <div class="route good">
+        <div class="who">SonicPlay<small>Exclusive USB output</small></div>
+        <div class="path">
+          <div class="node"><b>44.1 kHz</b>your FLAC</div>
+          <svg class="arrow" viewBox="0 0 28 12" aria-hidden="true"><path d="M0 6h24m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <div class="node ok"><b>untouched</b>SonicPlay's USB driver</div>
+          <svg class="arrow" viewBox="0 0 28 12" aria-hidden="true"><path d="M0 6h24m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <div class="node ok"><b>44.1 kHz</b>DAC display</div>
+        </div>
+        <p class="note">SonicPlay talks to the DAC directly over USB, sets it to each song's own rate and streams the original samples. No root needed.</p>
+      </div>
+    </div>
+    <p class="more-link"><a href="bit-perfect.html">Read the full explainer: the bit-perfect route &rarr;</a></p>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section id="features" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">What it does</span>
+      <h2>Built for people who own a DAC &mdash; and care what it receives.</h2>
+    </div>
+
+    <div class="pillars">
+      <article class="pillar">
+        <div class="pillar-copy">
+          <span class="eyebrow">USB output</span>
+          <h3>Bit-perfect, and you can check it.</h3>
+          <p>SonicPlay runs its own USB audio driver for UAC1 and UAC2 DACs, from small dongles to desktop units. The signal path shows every stage the music passes, so "bit-perfect" is something you can read, not something you take on trust.</p>
+          <ul class="ticks">
+            <li>PCM up to 768&nbsp;kHz and 32-bit, at each song's own rate</li>
+            <li>Can drive the DAC's own hardware volume, so the samples stay untouched</li>
+            <li>Remembers settings per DAC: startup volume, volume limit, DSD mode</li>
+            <li>Surround and mono files mixed down cleanly for stereo DACs</li>
+          </ul>
+        </div>
+        <div class="sig" aria-label="Example signal path">
+          <div class="sig-row"><span class="k">Source</span><span class="v">FLAC &middot; 96.0 kHz &middot; 24-bit</span><span class="s">original</span></div>
+          <div class="sig-row"><span class="k">Decoder</span><span class="v">Lossless, integer samples</span><span class="s">unchanged</span></div>
+          <div class="sig-row"><span class="k">Effects</span><span class="v">EQ, ReplayGain, crossfade off</span><span class="s">unchanged</span></div>
+          <div class="sig-row"><span class="k">Volume</span><span class="v">DAC hardware volume</span><span class="s">unchanged</span></div>
+          <div class="sig-row"><span class="k">Output</span><span class="v">Exclusive USB &middot; 96.0 kHz</span><span class="s">unchanged</span></div>
+          <div class="verdict"><span>Bit-perfect</span><span>Every sample reaches the DAC as recorded</span></div>
+        </div>
+      </article>
+
+      <article class="pillar">
+        <div class="pillar-copy">
+          <span class="eyebrow">DSD</span>
+          <h3>Real DSD, the way your DAC wants it.</h3>
+          <p>DSD files go to the DAC as native DSD where the DAC supports it, as DoP where it doesn't, or converted to clean PCM as a last resort. SonicPlay picks per file and per DAC, so a format your DAC can't take never comes out as noise.</p>
+          <ul class="ticks">
+            <li>DSF and DFF files, DSD64 up to DSD512</li>
+            <li>Unplug the DAC mid-song and it carries on from the speaker</li>
+            <li>Embedded tags and cover art read from DSD files too</li>
+          </ul>
+        </div>
+        <div class="ladder" aria-label="How SonicPlay sends DSD">
+          <div class="rung"><b>Native</b><span><strong>Raw DSD to the DAC.</strong> The DAC shows 2.8, 5.6 or 11.2&nbsp;MHz.</span></div>
+          <div class="rung"><b>DoP</b><span><strong>DSD packed in PCM frames.</strong> Works with most DSD-capable DACs.</span></div>
+          <div class="rung"><b>PCM</b><span><strong>High-quality conversion.</strong> For DACs and outputs without DSD.</span></div>
+        </div>
+      </article>
+
+      <article class="pillar">
+        <div class="pillar-copy">
+          <span class="eyebrow">Formats</span>
+          <h3>Plays your whole collection.</h3>
+          <p>Lossless or not, old rips or new hi-res downloads, SonicPlay reads what you have &mdash; including formats many players skip, like Monkey's Audio (APE) and WavPack.</p>
+          <div class="specs">
+            <div class="spec"><b>768 kHz</b><span>highest PCM rate</span></div>
+            <div class="spec"><b>DSD512</b><span>highest DSD rate</span></div>
+            <div class="spec"><b>32-bit</b><span>integer and float</span></div>
+            <div class="spec"><b>Gapless</b><span>live albums play through</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="formats">
+            <span class="fmt l">FLAC</span><span class="fmt l">ALAC</span><span class="fmt l">WAV</span><span class="fmt l">AIFF</span><span class="fmt l">APE</span><span class="fmt l">WavPack</span>
+            <span class="fmt d">DSF</span><span class="fmt d">DFF</span>
+            <span class="fmt y">MP3</span><span class="fmt y">AAC / M4A</span><span class="fmt y">OGG</span><span class="fmt y">Opus</span>
+          </div>
+          <div class="fmt-legend">
+            <span><i style="background:var(--lossless)"></i>Lossless</span>
+            <span><i style="background:var(--dsd)"></i>DSD</span>
+            <span><i style="background:var(--lossy)"></i>Compressed</span>
+          </div>
+        </div>
+      </article>
     </div>
   </div>
-</div>
-</div>
 </section>
 
-<section class="band rule">
-<div class="wrap two">
-<div>
-<h2>What "bit-perfect" means</h2>
-<p>A digital song is a long list of numbers. A CD-quality file holds 44,100 numbers per second for each ear (the <b>sample rate</b>), and each number has 16 bits of detail (the <b>bit depth</b>). A hi-res file just has more of them, for example 96,000 per second with 24 bits each.</p>
-<div class="nums">file → 0.2071 0.2133 0.2190 0.2242 …<br>DAC&nbsp; → 0.2071 0.2133 0.2190 0.2242 …</div>
-<p><b>Bit-perfect</b> means the DAC, the part that turns those numbers into the electrical signal your headphones play, receives every number exactly as it is in the file. Same values, same rate, nothing added, nothing removed.</p>
-<p>Think of it as handing someone the original photo instead of a copy that was resized and re-saved along the way.</p>
-</div>
-<div>
-<h2>What Android does to the sound</h2>
-<p>Android was built so that every app can make sound at the same time. To do that, all audio goes through one shared <b>mixer</b> before it reaches any speaker, headphone or DAC.</p>
-<div class="nums">file → 0.2071 0.2133 0.2190 0.2242 …<br>DAC&nbsp; → <i>0.2068 0.2129 0.2187 0.2236</i> …</div>
-<div class="list">
-  <div class="item"><div class="dot brown">1</div><div><h3>One rate for everything</h3><p>The mixer runs at a single rate, usually 48 kHz. A 44.1 kHz song is recalculated to 48 kHz, so the numbers become new estimated values.</p></div></div>
-  <div class="item"><div class="dot brown">2</div><div><h3>Other sounds join in</h3><p>Notifications, keyboard clicks and other apps are mixed into the same stream.</p></div></div>
-  <div class="item"><div class="dot brown">3</div><div><h3>Volume and effects change the numbers</h3><p>Turning the volume down, or any system equalizer, works by changing every number.</p></div></div>
-  <div class="item"><div class="dot brown">4</div><div><h3>The way around it depends on the phone</h3><p>Android 14 added a bit-perfect mode for USB DACs, but only if the phone maker switched it on. Many phones never did. Android also has no idea what DSD is.</p></div></div>
-</div>
-</div>
-</div>
+<!-- FEATURE GRID -->
+<section style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">And everything around it</span>
+      <h2>A complete player, not just a pipe.</h2>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h2v8h2v2H7v8H5v-8H3v-2h2zm6 0h2v4h2v2h-2v12h-2V9H9V7h2zm6 0h2v12h2v2h-2v4h-2v-4h-2v-2h2z"/></svg></div>
+        <h3>Equalizer that fixes headphones</h3>
+        <p>Pick your headphones from 6,033 AutoEQ profiles and hear them corrected toward a neutral target.</p>
+        <ul><li>Harman target, or import your own measurement</li><li>Parametric EQ with typed frequency, gain and Q</li><li>Channel balance for uneven hearing</li></ul>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16v2H4zm0 6h10v2H4zm0 6h10v2H4zm14-6 4 4-4 4z"/></svg></div>
+        <h3>A library that looks after itself</h3>
+        <p>Point it at your music folders. Albums, artists, genres, composers, years and folders are ready to browse.</p>
+        <ul><li>Tag editor for songs and whole albums</li><li>Artist photos and bios from MusicBrainz</li><li>Synced lyrics, smart playlists, M3U import</li></ul>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16v10H4zm2 2v6h12V6zM8 18h8v2H8zm3-3h2v3h-2z"/></svg></div>
+        <span class="tag">7 days free</span>
+        <h3>Your PC and NAS, on your phone</h3>
+        <p>Add shared folders (SMB) or media servers (DLNA) on your home network and play from them like local music.</p>
+        <ul><li>Browse with folder covers, or add to the library</li><li>Download songs to the phone</li><li>DSD and hi-res stream bit-perfect too</li></ul>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v7h-2v-2H7v2H5zm2.2-1h9.6l-1-3H8.2zM7.5 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></div>
+        <h3>Car, TV and computer</h3>
+        <p>Your library goes where you do.</p>
+        <ul><li>Android Auto, with voice search</li><li>Chromecast to speakers and TVs</li><li>Wi-Fi Sync: copy music between PC and phone in the browser</li></ul>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 1.5-3.3 1.5 1.5 0 0 1 1.1-2.5H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2zM7 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></div>
+        <h3>Make it yours</h3>
+        <p>Four Now Playing looks, from an edge-to-edge cover to a retro tape deck, plus colour themes and Material You.</p>
+        <ul><li>Tablet layout with player and queue side by side</li><li>Double-press a volume key to skip</li><li>In 9 languages</li></ul>
+      </article>
+      <article class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></div>
+        <h3>Playback done properly</h3>
+        <p>The details that make long listening sessions pleasant.</p>
+        <ul><li>Gapless playback and true crossfade</li><li>ReplayGain by track or album</li><li>Sleep timer, by time or by songs</li><li>Fast, typo-tolerant search</li></ul>
+      </article>
+    </div>
+  </div>
 </section>
 
-<section class="band rule">
-<div class="wrap">
-<h2>What SonicPlay does about it</h2>
-<p>SonicPlay brings its own USB audio driver, so it does not need the phone maker's permission to be bit-perfect.</p>
-<div class="photo">
-  <div class="cell"><b>Takes the DAC directly</b><span>With Bit-Perfect on, SonicPlay claims the USB DAC for itself and sends the song's numbers straight to it, skipping Android's mixer.</span></div>
-  <div class="cell"><b>Changes the DAC's rate per song</b><span>A 44.1 kHz song plays at 44.1, the next 96 kHz song at 96. The DAC's own display confirms it.</span></div>
-  <div class="cell"><b>Volume without touching the music</b><span>Your phone's volume keys can drive the DAC's own hardware volume, so the numbers in the music stay untouched.</span></div>
-  <div class="cell"><b>Real DSD</b><span>DSD files (DSF, DFF) go to the DAC as native DSD or DoP, whichever the DAC takes, or are converted cleanly to PCM if it takes neither.</span></div>
-  <div class="cell"><b>Shows you the proof</b><span>The audio info screen shows every step from file to DAC and says whether anything changed the sound.</span></div>
-  <div class="cell"><b>Music players too</b><span>On FiiO, HiBy and similar players whose own output follows each song's rate, SonicPlay measures it and shows Bit-Perfect without a USB DAC.</span></div>
-</div>
-</div>
+<!-- REVIEWS -->
+<section id="reviews" class="reviews-band">
+  <div class="wrap">
+    <div class="sec-head" style="margin-bottom:28px">
+      <span class="eyebrow">From Google Play</span>
+      <h2>What listeners say.</h2>
+    </div>
+    <div class="rating">
+      <div class="big">4.7</div>
+      <div>
+        <div class="stars" aria-label="4.7 out of 5 stars">★★★★★</div>
+        <div class="meta">287 reviews &middot; 10K+ downloads on Google Play</div>
+      </div>
+    </div>
+
+    <div class="quotes">
+      <figure class="quote feature">
+        <div class="qs" aria-label="5 stars">★★★★★</div>
+        <blockquote>&ldquo;SonicPlay is way better than some paid apps. Most of the apps have glitches while using Bit-perfect option either with volume or On-Off toggle. SonicPlay experience is so smooth and intuitive.&rdquo;</blockquote>
+        <figcaption><span class="avatar" style="background:#0e3f8a">D</span>Dakshin</figcaption>
+      </figure>
+      <figure class="quote">
+        <div class="qs" aria-label="5 stars">★★★★★</div>
+        <blockquote>&ldquo;Best Free USB Audio Player So Far! &hellip; Plays perfectly in Bit-Perfect Mode while Using my IEM and Dongle DAC. Clean Presentation of Playlist and Has Signal Path display for True Audiophile Listening.&rdquo;</blockquote>
+        <figcaption><span class="avatar" style="background:#2a7d36">B</span>Bryan S.</figcaption>
+      </figure>
+      <figure class="quote">
+        <div class="qs" aria-label="5 stars">★★★★★</div>
+        <blockquote>&ldquo;Real bit perfect 👌 dsd for free. Bravo.&rdquo;</blockquote>
+        <figcaption><span class="avatar" style="background:#8a3aa0">A</span>Ahmad M.</figcaption>
+      </figure>
+      <figure class="quote">
+        <div class="qs" aria-label="4 stars">★★★★☆</div>
+        <blockquote>&ldquo;This is the best free USB audio player I've used. &hellip; The support by the dev is phenomenal and quick turn around be it an issue encountered or request for a feature.&rdquo;</blockquote>
+        <figcaption><span class="avatar" style="background:#b25d00">J</span>Jagadeeshwaran K.</figcaption>
+      </figure>
+      <figure class="quote">
+        <div class="qs" aria-label="5 stars">★★★★★</div>
+        <blockquote>&ldquo;Damn, I haven't found a local music player app this good, this is amazing. The app is lightweight and has cool features and a nice UI.&rdquo;</blockquote>
+        <figcaption><span class="avatar" style="background:#1559b8">C</span>Corvial N.</figcaption>
+      </figure>
+      <figure class="quote">
+        <div class="qs" aria-label="5 stars">★★★★★</div>
+        <blockquote>&ldquo;Using this on my new Z Fold 8. So far, the experience is great! &hellip; Sound is great! I have over 2k FLAC files. &hellip; No ads is the best! Love that this app is updated very frequently.&rdquo;</blockquote>
+        <figcaption><span class="avatar" style="background:#5f4bb6">S</span>Sam K.</figcaption>
+      </figure>
+      <figure class="quote">
+        <div class="qs" aria-label="5 stars">★★★★★</div>
+        <blockquote>&ldquo;Great feature! Now my problem is gone &hellip; Thank you so much dev for listening and working on feedback. Keep up the good work!&rdquo;</blockquote>
+        <figcaption><span class="avatar" style="background:#0f7a7a">B</span>Bukan C.</figcaption>
+      </figure>
+      <figure class="quote">
+        <div class="qs" aria-label="5 stars">★★★★★</div>
+        <blockquote>&ldquo;I switched to this from Poweramp. It supports my DAC perfectly.&rdquo;</blockquote>
+        <figcaption><span class="avatar" style="background:#a2324a">S</span>Sumit P.</figcaption>
+      </figure>
+      <figure class="quote">
+        <div class="qs" aria-label="5 stars">★★★★★</div>
+        <blockquote>&ldquo;Absolute gold found. I used this app since first release until last update and i really satisfied with your feature.&rdquo;</blockquote>
+        <figcaption><span class="avatar" style="background:#2a7d36">R</span>Rafa A.</figcaption>
+      </figure>
+      <figure class="quote">
+        <div class="qs" aria-label="5 stars">★★★★★</div>
+        <blockquote>&ldquo;Sleeper music player, great feature with USB exclusive and DAC bypass.&rdquo;</blockquote>
+        <figcaption><span class="avatar" style="background:#1559b8">F</span>Fersya Z.</figcaption>
+      </figure>
+      <figure class="quote">
+        <div class="qs" aria-label="5 stars">★★★★★</div>
+        <blockquote>&ldquo;Finally bit-perfect :')&rdquo;</blockquote>
+        <figcaption><span class="avatar" style="background:#8a3aa0">J</span>Julian A.</figcaption>
+      </figure>
+      <figure class="quote">
+        <div class="qs" aria-label="5 stars">★★★★★</div>
+        <blockquote>&ldquo;Great app. It should be 7 stars.&rdquo;</blockquote>
+        <figcaption><span class="avatar" style="background:#b25d00">W</span>Will G.</figcaption>
+      </figure>
+    </div>
+    <p class="source-note">Quoted from public Google Play reviews, some shortened (&hellip;) and with typing slips corrected. Rating and counts as shown on Google Play in December 2026.</p>
+  </div>
 </section>
 
-<section class="band rule">
-<div class="wrap two">
-<div>
-<h2>The honest small print</h2>
-<div class="list">
-  <div class="item"><div class="dot mag">!</div><div><h3>One app holds the DAC</h3><p>While SonicPlay plays bit-perfect, other apps can't use that DAC at the same time. Turn Bit-Perfect off to share it.</p></div></div>
-  <div class="item"><div class="dot mag">!</div><div><h3>No equalizer in bit-perfect</h3><p>An equalizer changes the numbers, so it switches off. You choose: exact sound, or tuned sound.</p></div></div>
-  <div class="item"><div class="dot mag">!</div><div><h3>Bluetooth can't be bit-perfect</h3><p>Bluetooth compresses the music to send it (SBC, AAC, LDAC and so on), so the numbers always change. Bit-perfect needs a wired USB DAC.</p></div></div>
-  <div class="item"><div class="dot mag">!</div><div><h3>The phone speaker goes through the mixer</h3><p>Bit-perfect is about the DAC. The built-in speaker always uses Android's mixer.</p></div></div>
-</div>
-</div>
-<div>
-<h2>Will you hear the difference?</h2>
-<div class="verdict"><p>Sometimes, and it depends on the phone. Good rate conversion is hard to hear; poor conversion, mixing and digital volume can add a little harshness or noise. What bit-perfect gives you for sure is certainty: your DAC gets the real file, does its own conversion the way its designers intended, plays DSD as DSD, and its display shows the song's true rate.</p></div>
-<h2 style="margin-top:26px">Beyond bit-perfect</h2>
-<p>SonicPlay is also a full music player: lossless formats including FLAC, ALAC, APE, WavPack and DSD, headphone correction EQ for over 1000 headphones, playing music from a PC or NAS over Wi-Fi, a tag editor, Android Auto, Chromecast and Wi-Fi Sync.</p>
-</div>
-</div>
+<!-- FREE / PRIVACY -->
+<section>
+  <div class="wrap free">
+    <div class="free-main">
+      <h2>Free. No ads. No account.</h2>
+      <p>Bit-perfect USB output, DSD, the equalizer and the full library are free for everyone. If SonicPlay earns a place on your phone, you can support it with a one-time contribution &mdash; supporters unlock extra colour themes and keep home-server playback after its 7 free days.</p>
+      <div class="free-list">
+        <span>No ads</span><span>No sign-in</span><span>No subscription</span>
+        <span>Works offline</span><span>Frequent updates</span><span>Android 10+</span>
+      </div>
+    </div>
+    <div class="free-side">
+      <article class="card">
+        <h3>Your music stays yours</h3>
+        <p>Your files are never uploaded. SonicPlay sends crash reports and basic, anonymous usage statistics so problems can be found and fixed &mdash; never the music itself.</p>
+      </article>
+      <article class="card">
+        <h3>Made by one developer, with listeners</h3>
+        <p>Many features started as a review or an email. Found a DAC that misbehaves? The app can create a diagnostic report you can send in one tap.</p>
+      </article>
+    </div>
+  </div>
 </section>
 
-<section class="band rule">
-<div class="wrap">
-<h2>Words worth knowing</h2>
-<div class="gloss">
-  <div><b>DAC</b><span>Digital-to-analog converter: turns the numbers into the signal headphones play. Phones have one inside; audiophiles add a better one over USB.</span></div>
-  <div><b>Sample rate</b><span>How many numbers per second: 44.1 kHz for CD, up to 384 kHz and more for hi-res.</span></div>
-  <div><b>Bit depth</b><span>How much detail each number has: 16-bit for CD, 24 or 32-bit for hi-res.</span></div>
-  <div><b>Resampling</b><span>Recalculating a song to a different rate, which replaces the original numbers with estimates.</span></div>
-  <div><b>DSD</b><span>A different way of storing audio, used on SACDs, with millions of 1-bit samples per second.</span></div>
-  <div><b>DoP</b><span>"DSD over PCM": a way to send DSD to a DAC disguised as ordinary audio, which the DAC unpacks.</span></div>
-</div>
-</div>
+<!-- FAQ -->
+<section id="faq" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Questions</span>
+      <h2>Good to know.</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>Do I need to root my phone?</summary>
+        <p>No. SonicPlay uses Android's standard USB permission to talk to the DAC directly. When you plug a DAC in, Android asks whether SonicPlay may use it &mdash; allow it and bit-perfect output works.</p>
+      </details>
+      <details>
+        <summary>Which DACs work?</summary>
+        <p>USB DACs that follow the USB Audio Class standard (UAC1 or UAC2), which covers almost every dongle and desktop DAC. Plug it in with Bit-perfect mode on and the signal path shows exactly what the DAC is receiving.</p>
+      </details>
+      <details>
+        <summary>Is it bit-perfect through the phone's headphone jack or Bluetooth?</summary>
+        <p>On ordinary phones, no &mdash; the headphone jack goes through Android's mixer, and Bluetooth re-encodes the audio with its own codec. SonicPlay still plays beautifully there; it just tells you honestly that the signal is altered. On music players whose built-in output follows each song's sample rate, SonicPlay measures this and shows Bit-perfect when it really is.</p>
+      </details>
+      <details>
+        <summary>Why does my DAC show 48 kHz in other apps?</summary>
+        <p>Because Android's mixer converts all audio to one rate, usually 48&nbsp;kHz, before it reaches the DAC. With SonicPlay's bit-perfect mode the DAC is set to each song's own rate instead. <a href="bit-perfect.html">The full explanation is here.</a></p>
+      </details>
+      <details>
+        <summary>Can I still use the equalizer?</summary>
+        <p>Yes. Any effect &mdash; EQ, ReplayGain, crossfade &mdash; changes the samples, so while one is on the signal path shows the music as processed rather than bit-perfect. Switch them off and the untouched path is back.</p>
+      </details>
+      <details>
+        <summary>What does it cost?</summary>
+        <p>Nothing. There are no ads and no subscription. Playing from home servers is free for 7 days and then part of supporting the app, which is a one-time contribution of any amount you choose.</p>
+      </details>
+    </div>
+  </div>
 </section>
 
-<footer class="band rule"><div class="wrap">SonicPlay is free on Google Play. Bit-Perfect is in Settings, and works with USB Audio Class 1 and 2 DACs.</div></footer>
+<section class="final">
+  <div class="wrap">
+    <h2>Plug in. Press play.<br>Read the real rate.</h2>
+    <p>SonicPlay is free on Google Play for Android 10 and newer.</p>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=com.sonicwave.player">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.2 2.6 13.6 12l-9.4 9.4c-.4-.2-.7-.7-.7-1.3V3.9c0-.6.3-1.1.7-1.3zm10.6 10.6 2.4 2.4-11 6.3 8.6-8.7zm4.2-2.3 2.6 1.5c.8.5.8 1.6 0 2.1l-2.6 1.5-2.7-2.7 2.7-2.4zM6.2 2.1l11 6.3-2.4 2.4-8.6-8.7z"/></svg>
+      Get it on Google Play
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>SonicPlay &middot; made by Karan Kular</span>
+    <span><a href="bit-perfect.html">Bit-perfect explained</a> &nbsp;&middot;&nbsp; <a href="mailto:kbkular.inf@gmail.com">Contact</a> &nbsp;&middot;&nbsp; <a href="https://play.google.com/store/apps/details?id=com.sonicwave.player">Google Play</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const tracks = [
+    { src: "FLAC · 96.0 kHz · 24-bit", rate: "96.0 kHz", fmt: "PCM · 24 BIT", hires: true, kind: "Lossless", dsd: false },
+    { src: "FLAC · 44.1 kHz · 16-bit", rate: "44.1 kHz", fmt: "PCM · 16 BIT", hires: false, kind: "Lossless", dsd: false },
+    { src: "DSF · DSD64 · native", rate: "2.8 MHz", fmt: "DSD64 · NATIVE", hires: true, kind: "DSD", dsd: true },
+    { src: "WAV · 192.0 kHz · 24-bit", rate: "192.0 kHz", fmt: "PCM · 24 BIT", hires: true, kind: "Lossless", dsd: false },
+    { src: "DSF · DSD256 · native", rate: "11.2 MHz", fmt: "DSD256 · NATIVE", hires: true, kind: "DSD", dsd: true }
+  ];
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const $ = (id) => document.getElementById(id);
+  let i = 0;
+  setInterval(() => {
+    i = (i + 1) % tracks.length;
+    const t = tracks[i];
+    $("npSource").textContent = t.src;
+    $("lcdRate").textContent = t.rate;
+    $("lcdFmt").textContent = t.fmt;
+    $("chipHiRes").style.display = t.hires ? "" : "none";
+    const k = $("chipKind");
+    k.textContent = t.kind;
+    k.className = "chip " + (t.dsd ? "ds" : "ll");
+  }, 2800);
+})();
+</script>
 </body>
 </html>
