@@ -126,7 +126,7 @@ p { margin: 0; }
 /* ---------- hero ---------- */
 .hero { padding: 72px 0 56px; position: relative; overflow: hidden; }
 .hero::before {
-  content: ""; position: absolute; inset: -20% -10% auto auto; width: 70%; height: 120%;
+  content: ""; position: absolute; top: -180px; right: -220px; width: 820px; height: 820px;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 22%, transparent), transparent 70%);
   pointer-events: none;
 }
@@ -139,7 +139,8 @@ p { margin: 0; }
 .proof .stars { color: #f5b301; letter-spacing: 2px; }
 
 /* the rig: phone + cable + DAC */
-.rig { position: relative; display: flex; align-items: center; justify-content: center; gap: 0; min-height: 600px; padding-bottom: 64px; }
+.rig { position: relative; display: flex; flex-direction: column; align-items: center; gap: 26px; }
+.rig-row { display: flex; align-items: center; justify-content: center; }
 .phone {
   width: 268px; aspect-ratio: 9 / 19; border-radius: 40px; padding: 10px;
   background: #0b0f17; box-shadow: 0 0 0 1.5px #2a3345, 0 40px 80px -30px rgba(10,20,40,.55);
@@ -212,7 +213,6 @@ p { margin: 0; }
 }
 .dac .knob::after { content: ""; position: absolute; left: 50%; top: 6px; width: 2px; height: 9px; background: #dfe6f2; transform: translateX(-50%) rotate(-30deg); transform-origin: 50% 16px; }
 .match {
-  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 3;
   display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
   font: 600 13px/1 var(--body); color: var(--ink);
   background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px;
@@ -388,7 +388,7 @@ footer a { color: var(--ink-2); }
   body { font-size: 16px; }
   section { padding: 72px 0; }
   .hero { padding-top: 44px; }
-  .rig { transform: scale(.82); transform-origin: top center; min-height: 0; margin-bottom: -90px; }
+  .rig { transform: scale(.82); transform-origin: top center; margin-bottom: -112px; }
   .grid { grid-template-columns: 1fr; }
   .route { grid-template-columns: 1fr; gap: 14px; }
   .route .note { grid-column: 1; }
@@ -398,7 +398,7 @@ footer a { color: var(--ink-2); }
   .sig-row .s { grid-column: 2; }
 }
 @media (max-width: 420px) {
-  .rig { transform: scale(.66); margin-bottom: -190px; }
+  .rig { transform: scale(.66); margin-bottom: -212px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -449,6 +449,7 @@ footer a { color: var(--ink-2); }
     </div>
 
     <div class="rig" aria-label="SonicPlay on a phone, connected to a USB DAC whose display shows the song's own sample rate">
+      <div class="rig-row">
       <div class="phone">
         <div class="screen">
           <div class="handle"></div>
@@ -481,6 +482,7 @@ footer a { color: var(--ink-2); }
           <div class="fmt" id="lcdFmt">PCM &middot; 24 BIT</div>
         </div>
         <div class="knob"></div>
+      </div>
       </div>
       <div class="match"><span class="dot"></span><span id="matchText">DAC shows the file's own rate</span></div>
     </div>
