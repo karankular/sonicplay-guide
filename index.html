@@ -63,6 +63,7 @@
    "featureList": [
     "Bit-perfect USB DAC output (UAC1 and UAC2)",
     "Native DSD and DoP up to DSD512",
+    "PCM to DSD conversion up to DSD256",
     "PCM up to 768 kHz and 32-bit",
     "FLAC, ALAC, WAV, AIFF, APE, WavPack, DSF, DFF, MP3, AAC, OGG, Opus",
     "AutoEQ headphone correction and parametric EQ",
@@ -345,6 +346,42 @@ section { padding: 96px 0; }
 }
 .verdict span:last-child { font: 500 13px/1.3 var(--body); letter-spacing: 0; text-transform: none; color: var(--ink-2); text-align: right; }
 
+/* tags on a pillar (experimental, free days) */
+.tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.tag-pill { font: 700 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; border: 1px solid currentColor; padding: 5px 8px; border-radius: 6px; }
+.tag-pill.exp { color: var(--dsd); }
+.tag-pill.trial { color: var(--hires); }
+
+/* PCM to DSD: the conversion, as a signal path */
+.convert .sig-row .s.dsd { color: var(--dsd); }
+.convert .verdict { background: color-mix(in srgb, var(--dsd) 13%, transparent); color: var(--dsd); }
+.rates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.rates div { text-align: center; border-radius: 12px; padding: 10px 6px; border: 1px solid var(--line); background: var(--surface); }
+.rates b { display: block; font: 700 15px/1.1 var(--mono); color: var(--dsd); }
+.rates span { font-size: 12px; color: var(--ink-2); }
+
+/* consultations */
+.consult {
+  display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 48px;
+  position: relative; overflow: hidden;
+}
+.consult::before {
+  content: ""; position: absolute; left: -160px; bottom: -200px; width: 520px; height: 520px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 14%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.consult > * { position: relative; }
+.consult h2 { font-size: clamp(32px, 4vw, 48px); font-weight: 800; margin: 14px 0 16px; }
+.consult p { color: var(--ink-2); max-width: 54ch; }
+.topics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.topics span { font: 500 14px/1 var(--body); padding: 9px 13px; border-radius: 999px; background: var(--surface-2); color: var(--ink); }
+.contact-card { border-radius: 22px; background: var(--bg); border: 1px solid var(--line); padding: 26px; display: grid; gap: 14px; }
+.contact-card .k { font: 700 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.contact-card .mail { font: 700 clamp(19px, 2.2vw, 24px)/1.2 var(--display); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.contact-card .mail:hover { color: var(--accent); }
+.contact-card small { color: var(--ink-2); font-size: 14px; }
+
 /* DSD ladder */
 .ladder { display: grid; gap: 10px; }
 .rung {
@@ -451,7 +488,8 @@ footer a { color: var(--ink-2); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 980px) {
-  .hero .wrap, .pillar, .pillar:nth-child(even), .free { grid-template-columns: minmax(0, 1fr); }
+  .hero .wrap, .pillar, .pillar:nth-child(even), .free, .consult { grid-template-columns: minmax(0, 1fr); }
+  .consult { padding: 32px; }
   .pillar:nth-child(even) .pillar-copy { order: 0; }
   .grid { grid-template-columns: repeat(2, 1fr); }
   .guides { grid-template-columns: repeat(2, 1fr); }
@@ -510,6 +548,7 @@ footer a { color: var(--ink-2); }
       <a href="#reviews">Reviews</a>
       <a href="#guides">Guides</a>
       <a href="#faq">Questions</a>
+      <a href="#consult">Consultations</a>
     </nav>
     <a class="btn small" href="https://play.google.com/store/apps/details?id=com.sonicwave.player">Get the app</a>
   </div>
@@ -654,6 +693,8 @@ footer a { color: var(--ink-2); }
           <p>DSD files go to the DAC as native DSD where the DAC supports it, as DoP where it doesn't, or converted to clean PCM as a last resort. SonicPlay picks per file and per DAC, so a format your DAC can't take never comes out as noise.</p>
           <ul class="ticks">
             <li>DSF and DFF files, DSD64 up to DSD512</li>
+            <li>Shows what Auto will use on your DAC, rate by rate</li>
+            <li>DSD converted to PCM can play +6&nbsp;dB, as loud as your other music</li>
             <li>Unplug the DAC mid-song and it carries on from the speaker</li>
             <li>Embedded tags and cover art read from DSD files too</li>
           </ul>
@@ -663,6 +704,34 @@ footer a { color: var(--ink-2); }
           <div class="rung"><b>Native</b><span><strong>Raw DSD to the DAC.</strong> The DAC shows 2.8, 5.6 or 11.2&nbsp;MHz.</span></div>
           <div class="rung"><b>DoP</b><span><strong>DSD packed in PCM frames.</strong> Works with most DSD-capable DACs.</span></div>
           <div class="rung"><b>PCM</b><span><strong>High-quality conversion.</strong> For DACs and outputs without DSD.</span></div>
+        </div>
+      </article>
+
+      <article class="pillar" id="pcm-to-dsd">
+        <div class="pillar-copy">
+          <span class="eyebrow">PCM to DSD</span>
+          <h3>Play any song as DSD.</h3>
+          <p>Turn your FLAC and other PCM music into DSD64, DSD128 or DSD256 on the fly, and send it to your DAC as native DSD or DoP. SonicPlay converts in real time with a fifth-order modulator, and your equalizer and ReplayGain are applied before the conversion, so the DAC still receives pure DSD.</p>
+          <div class="tags"><span class="tag-pill exp">Experimental</span><span class="tag-pill trial">7 days free</span></div>
+          <ul class="ticks">
+            <li>For USB DACs with DSD support</li>
+            <li>Settings &rarr; Audio Quality &rarr; PCM to DSD</li>
+            <li>Pauses Bit-Perfect Mode while it runs, and turns it back on when you switch it off</li>
+          </ul>
+        </div>
+        <div>
+          <div class="sig convert" aria-label="Example of PCM converted to DSD">
+            <div class="sig-row"><span class="k">Source</span><span class="v">FLAC &middot; 44.1 kHz &middot; 16-bit</span><span class="s">original</span></div>
+            <div class="sig-row"><span class="k">Effects</span><span class="v">EQ and ReplayGain, if on</span><span class="s">applied first</span></div>
+            <div class="sig-row"><span class="k">Convert</span><span class="v">5th-order modulator &middot; 1-bit</span><span class="s dsd">to DSD</span></div>
+            <div class="sig-row"><span class="k">Output</span><span class="v">Exclusive USB &middot; native DSD</span><span class="s dsd">11.2 MHz</span></div>
+            <div class="verdict"><span>DSD256</span><span>The DAC plays DSD, whatever the file</span></div>
+          </div>
+          <div class="rates" aria-label="Available DSD rates">
+            <div><b>DSD64</b><span>2.8 MHz</span></div>
+            <div><b>DSD128</b><span>5.6 MHz</span></div>
+            <div><b>DSD256</b><span>11.2 MHz</span></div>
+          </div>
         </div>
       </article>
 
@@ -714,7 +783,7 @@ footer a { color: var(--ink-2); }
         <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16v2H4zm0 6h10v2H4zm0 6h10v2H4zm14-6 4 4-4 4z"/></svg></div>
         <h3>A library that looks after itself</h3>
         <p>Point it at your music folders. Albums, artists, genres, composers, years and folders are ready to browse.</p>
-        <ul><li>Tag editor for songs and whole albums</li><li>Artist photos and bios from MusicBrainz</li><li>Synced lyrics, smart playlists, M3U import</li></ul>
+        <ul><li>Scan all music on the phone, or just your folders</li><li>Tag editor for songs and whole albums</li><li>Artist photos and bios from MusicBrainz</li><li>Synced lyrics, smart playlists, M3U import</li></ul>
       </article>
       <article class="card">
         <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16v10H4zm2 2v6h12V6zM8 18h8v2H8zm3-3h2v3h-2z"/></svg></div>
@@ -733,13 +802,13 @@ footer a { color: var(--ink-2); }
         <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 1.5-3.3 1.5 1.5 0 0 1 1.1-2.5H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2zM7 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></div>
         <h3>Make it yours</h3>
         <p>Four Now Playing looks, from an edge-to-edge cover to a retro tape deck, plus colour themes and Material You.</p>
-        <ul><li>Tablet layout with player and queue side by side</li><li>Double-press a volume key to skip</li><li>In 9 languages</li></ul>
+        <ul><li>Optional volume bar that drives your DAC's own volume</li><li>Tablet layout with player and queue side by side</li><li>Double-press a volume key to skip</li><li>In 9 languages</li></ul>
       </article>
       <article class="card">
         <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></div>
         <h3>Playback done properly</h3>
         <p>The details that make long listening sessions pleasant.</p>
-        <ul><li>Gapless playback and true crossfade</li><li>ReplayGain by track or album</li><li>Sleep timer, by time or by songs</li><li>Fast, typo-tolerant search</li></ul>
+        <ul><li>Gapless playback and true crossfade</li><li>Playlists that resume where you stopped</li><li>ReplayGain by track or album</li><li>Sleep timer, by time or by songs</li><li>Fast, typo-tolerant search</li></ul>
       </article>
     </div>
   </div>
@@ -831,7 +900,7 @@ footer a { color: var(--ink-2); }
   <div class="wrap free">
     <div class="free-main">
       <h2>Free. No ads. No account.</h2>
-      <p>Bit-perfect USB output, DSD, the equalizer and the full library are free for everyone. If SonicPlay earns a place on your phone, you can support it with a one-time contribution &mdash; supporters unlock extra colour themes and keep home-server playback after its 7 free days.</p>
+      <p>Bit-perfect USB output, DSD, the equalizer and the full library are free for everyone. If SonicPlay earns a place on your phone, you can support it with a one-time contribution &mdash; supporters unlock extra colour themes, and keep home-server playback and PCM to DSD after their 7 free days.</p>
       <div class="free-list">
         <span>No ads</span><span>No sign-in</span><span>No subscription</span>
         <span>Works offline</span><span>Frequent updates</span><span>Android 10+</span>
@@ -861,7 +930,7 @@ footer a { color: var(--ink-2); }
     <div class="guides">
       <a class="guide" href="bit-perfect.html"><span class="g-k">Explainer</span><b>Why your DAC shows 48&nbsp;kHz on Android</b><span>What bit-perfect means and what Android does to the sound.</span></a>
       <a class="guide" href="usb-dac-android/"><span class="g-k">Setup</span><b>How to use a USB DAC on Android</b><span>Cables, permission, bit-perfect mode and volume.</span></a>
-      <a class="guide" href="dsd-on-android/"><span class="g-k">DSD</span><b>How to play DSD on Android</b><span>Native DSD, DoP or PCM, and what your DAC needs.</span></a>
+      <a class="guide" href="dsd-on-android/"><span class="g-k">DSD</span><b>How to play DSD on Android</b><span>Native DSD, DoP or PCM, and playing any song as DSD.</span></a>
       <a class="guide" href="formats/"><span class="g-k">Formats</span><b>Every lossless and hi-res format</b><span>FLAC, ALAC, APE, WavPack, DSD and hi-res limits.</span></a>
     </div>
   </div>
@@ -897,8 +966,33 @@ footer a { color: var(--ink-2); }
       </details>
       <details>
         <summary>What does it cost?</summary>
-        <p>Nothing. There are no ads and no subscription. Playing from home servers is free for 7 days and then part of supporting the app, which is a one-time contribution of any amount you choose.</p>
+        <p>Nothing. There are no ads and no subscription. Playing from home servers and PCM to DSD are each free for 7 days, then part of supporting the app, which is a one-time contribution of any amount you choose.</p>
       </details>
+    </div>
+  </div>
+</section>
+
+<!-- CONSULTATIONS -->
+<section id="consult" style="padding-top:24px">
+  <div class="wrap">
+    <div class="consult">
+      <div>
+        <span class="eyebrow">Consultations</span>
+        <h2>Need a hand with Android audio?</h2>
+        <p>I'm Karan, the developer of SonicPlay. I offer consultations on getting music out of Android exactly as recorded, for app makers, hardware brands and listeners with a setup to sort out.</p>
+        <div class="topics">
+          <span>Bit-perfect playback</span><span>USB DACs (UAC1 &amp; UAC2)</span><span>Native DSD &amp; DoP</span><span>Music app development</span>
+        </div>
+      </div>
+      <div class="contact-card">
+        <span class="k">Write to me</span>
+        <a class="mail" href="mailto:kbkular@gmail.com?subject=Consultation">kbkular@gmail.com</a>
+        <small>Tell me a little about your project or setup, and I'll get back to you.</small>
+        <a class="btn" href="mailto:kbkular@gmail.com?subject=Consultation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2.4V17h16V7.4l-8 5.3zM5.6 7l6.4 4.2L18.4 7z"/></svg>
+          Book a consultation
+        </a>
+      </div>
     </div>
   </div>
 </section>
@@ -919,7 +1013,7 @@ footer a { color: var(--ink-2); }
 <footer>
   <div class="wrap">
     <span>SonicPlay &middot; made by Karan Kular</span>
-    <span><a href="bit-perfect.html">Bit-perfect explained</a> &nbsp;&middot;&nbsp; <a href="usb-dac-android/">USB DAC setup</a> &nbsp;&middot;&nbsp; <a href="dsd-on-android/">DSD on Android</a> &nbsp;&middot;&nbsp; <a href="formats/">Formats</a> &nbsp;&middot;&nbsp; <a href="mailto:kbkular.inf@gmail.com">Contact</a> &nbsp;&middot;&nbsp; <a href="https://play.google.com/store/apps/details?id=com.sonicwave.player">Google Play</a></span>
+    <span><a href="bit-perfect.html">Bit-perfect explained</a> &nbsp;&middot;&nbsp; <a href="usb-dac-android/">USB DAC setup</a> &nbsp;&middot;&nbsp; <a href="dsd-on-android/">DSD on Android</a> &nbsp;&middot;&nbsp; <a href="formats/">Formats</a> &nbsp;&middot;&nbsp; <a href="mailto:kbkular.inf@gmail.com">Contact</a> &nbsp;&middot;&nbsp; <a href="#consult">Consultations</a> &nbsp;&middot;&nbsp; <a href="https://play.google.com/store/apps/details?id=com.sonicwave.player">Google Play</a></span>
   </div>
 </footer>
 

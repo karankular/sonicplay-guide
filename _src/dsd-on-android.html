@@ -2,7 +2,7 @@
 slug: dsd-on-android
 title: How to Play DSD Files on Android: Native DSD, DoP or PCM
 h1: How to play DSD on Android
-description: Play DSF and DFF files on Android, from DSD64 to DSD512. How native DSD, DoP and DSD-to-PCM work, what your USB DAC needs, and how to set it up in SonicPlay.
+description: Play DSF and DFF files on Android, from DSD64 to DSD512. How native DSD, DoP and DSD-to-PCM work, what your USB DAC needs, how to set it up in SonicPlay, and how to play any song as DSD.
 crumb: DSD on Android
 -->
 <p class="intro">DSD is the format of SACDs and many high-resolution downloads. Android has no built-in support for it, so how your DSD files sound depends entirely on the player. Here's how it works, and how to get real DSD into your DAC.</p>
@@ -19,6 +19,7 @@ crumb: DSD on Android
     <li><a href="#ways">Three ways to play it: Native, DoP, PCM</a></li>
     <li><a href="#rates">DSD rates and what your DAC needs</a></li>
     <li><a href="#setup">Set it up in SonicPlay</a></li>
+    <li><a href="#pcm-to-dsd">Play any song as DSD</a></li>
     <li><a href="#questions">Common questions</a></li>
   </ol>
 </nav>
@@ -61,14 +62,24 @@ crumb: DSD on Android
   <table>
     <thead><tr><th>DSD output</th><th>What SonicPlay does</th></tr></thead>
     <tbody>
-      <tr><td><strong>Auto</strong></td><td>Decides per file. Uses DoP when the DAC is in bit-perfect mode and accepts that file's DoP rate. Uses native DSD only for DACs where it has been tested. Otherwise converts to PCM, so a file the DAC can't take never comes out as noise.</td></tr>
+      <tr><td><strong>Auto</strong></td><td>Decides per file. Uses native DSD on DACs where it has been tested. Uses DoP when the DAC declares a DSD mode and accepts that file's DoP rate. Otherwise converts to PCM, so a file the DAC can't take never comes out as noise or silence.</td></tr>
       <tr><td><strong>DoP</strong></td><td>Always sends DoP. Only choose this if you know your DAC supports DoP.</td></tr>
       <tr><td><strong>Native</strong></td><td>Sends the raw DSD stream to DACs that offer a native DSD interface. If a file can't be sent natively, it plays as PCM instead.</td></tr>
       <tr><td><strong>PCM</strong></td><td>Always converts DSD to PCM. Works with every DAC and output.</td></tr>
     </tbody>
   </table>
 </div>
+<p>Not sure what Auto will do with your DAC? With the DAC connected, SonicPlay shows it right under <span class="path">DSD output</span>, rate by rate, for example "native DSD for DSD64–DSD256 · PCM for DSD512".</p>
 <p>Use different DACs? Each one can have its own DSD setting under <span class="path">Home → DAC configuration</span>, which overrides the main setting for that DAC only.</p>
+
+<h2 id="pcm-to-dsd">Play any song as DSD</h2>
+<p>SonicPlay can also go the other way: turn FLAC and other PCM music into DSD as it plays, and send it to your DAC as native DSD or DoP. Some listeners prefer how their DAC sounds on DSD; this lets you hear your whole library that way.</p>
+<ol class="steps">
+  <li><b class="t">Connect a DSD-capable USB DAC</b><p>The DAC has to accept DSD over USB. If it doesn't, songs keep playing as PCM.</p></li>
+  <li><b class="t">Pick a rate</b><p><span class="path">Settings → Audio Quality → PCM to DSD</span>: DSD64, DSD128 or DSD256. Higher rates need a faster phone.</p></li>
+  <li><b class="t">Play anything</b><p>Your DAC's display shows DSD, and the signal path in Audio Info shows the conversion.</p></li>
+</ol>
+<p>The conversion changes the samples by design, so it can't be bit-perfect: Bit-Perfect Mode is paused while it runs and switches back on when you turn PCM to DSD off. Your equalizer and ReplayGain are applied before the conversion. The feature is experimental, free for 7 days from the first time you use it, and then part of supporting the app.</p>
 
 <h2 id="questions">Common questions</h2>
 <div class="faq">
@@ -83,6 +94,10 @@ crumb: DSD on Android
   <details>
     <summary>My DAC plays noise with DSD files</summary>
     <p>The DAC is receiving DoP or native DSD it doesn't understand. Set <span class="path">DSD output</span> back to <strong>Auto</strong>, or to <strong>PCM</strong> for that DAC under DAC configuration.</p>
+  </details>
+  <details>
+    <summary>Why is DSD quieter than my other music?</summary>
+    <p>DSD is made with more headroom than PCM, so it plays about 6&nbsp;dB quieter. When SonicPlay converts DSD to PCM you can make up the difference with <span class="path">Settings → Audio Quality → DSD to PCM: +6&nbsp;dB</span>; loud peaks are softly limited instead of clipping. Native DSD and DoP are left untouched, so use your DAC's volume there.</p>
   </details>
   <details>
     <summary>Does SonicPlay read DSD tags and album art?</summary>

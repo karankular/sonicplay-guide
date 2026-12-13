@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "_src")
 SITE = "https://sonicplay.app"
 PLAY = "https://play.google.com/store/apps/details?id=com.sonicwave.player"
-UPDATED = "2026-12-03"
+UPDATED = "2026-12-13"
 
 # Order matters: it is the order of the "More guides" lists.
 GUIDES = ["usb-dac-android", "dsd-on-android", "formats"]
@@ -31,7 +31,7 @@ EXPLAINER = {
 }
 BLURBS = {
     "usb-dac-android": "Cables, permission, bit-perfect mode and volume.",
-    "dsd-on-android": "Native DSD, DoP or PCM, and what your DAC needs.",
+    "dsd-on-android": "Native DSD, DoP or PCM, and playing any song as DSD.",
     "formats": "FLAC, ALAC, APE, WavPack, DSD and hi-res limits.",
 }
 
