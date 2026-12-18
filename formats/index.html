@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play FLAC, ALAC, APE, WavPack, DSD and Hi-Res Audio on Android</title>
-<meta name="description" content="Which audio formats play on Android and how: FLAC, ALAC, WAV, AIFF, APE (Monkey&#x27;s Audio), WavPack, DSF and DFF up to 768 kHz and DSD512, plus MP3, AAC, OGG and Opus.">
+<meta name="description" content="Which audio formats play on Android and how: FLAC, ALAC, WAV, AIFF, APE (Monkey&#x27;s Audio), WavPack, DSF, DFF and SACD ISO up to 768 kHz and DSD512, plus MP3, AAC, OGG and Opus.">
 <link rel="canonical" href="https://sonicplay.app/formats/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="SonicPlay">
 <meta property="og:url" content="https://sonicplay.app/formats/">
 <meta property="og:title" content="Play FLAC, ALAC, APE, WavPack, DSD and Hi-Res Audio on Android">
-<meta property="og:description" content="Which audio formats play on Android and how: FLAC, ALAC, WAV, AIFF, APE (Monkey&#x27;s Audio), WavPack, DSF and DFF up to 768 kHz and DSD512, plus MP3, AAC, OGG and Opus.">
+<meta property="og:description" content="Which audio formats play on Android and how: FLAC, ALAC, WAV, AIFF, APE (Monkey&#x27;s Audio), WavPack, DSF, DFF and SACD ISO up to 768 kHz and DSD512, plus MP3, AAC, OGG and Opus.">
 <meta property="og:image" content="https://sonicplay.app/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="SonicPlay: Hear the file, not the phone. A USB DAC display showing 44.1 kHz.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Play FLAC, ALAC, APE, WavPack, DSD and Hi-Res Audio on Android">
-<meta name="twitter:description" content="Which audio formats play on Android and how: FLAC, ALAC, WAV, AIFF, APE (Monkey&#x27;s Audio), WavPack, DSF and DFF up to 768 kHz and DSD512, plus MP3, AAC, OGG and Opus.">
+<meta name="twitter:description" content="Which audio formats play on Android and how: FLAC, ALAC, WAV, AIFF, APE (Monkey&#x27;s Audio), WavPack, DSF, DFF and SACD ISO up to 768 kHz and DSD512, plus MP3, AAC, OGG and Opus.">
 <meta name="twitter:image" content="https://sonicplay.app/og-image.jpg">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -34,12 +34,12 @@
   {
    "@type": "Article",
    "headline": "Play FLAC, ALAC, APE, WavPack, DSD and Hi-Res Audio on Android",
-   "description": "Which audio formats play on Android and how: FLAC, ALAC, WAV, AIFF, APE (Monkey's Audio), WavPack, DSF and DFF up to 768 kHz and DSD512, plus MP3, AAC, OGG and Opus.",
+   "description": "Which audio formats play on Android and how: FLAC, ALAC, WAV, AIFF, APE (Monkey's Audio), WavPack, DSF, DFF and SACD ISO up to 768 kHz and DSD512, plus MP3, AAC, OGG and Opus.",
    "url": "https://sonicplay.app/formats/",
    "mainEntityOfPage": "https://sonicplay.app/formats/",
    "image": "https://sonicplay.app/og-image.jpg",
-   "datePublished": "2026-12-13",
-   "dateModified": "2026-12-13",
+   "datePublished": "2026-12-19",
+   "dateModified": "2026-12-19",
    "inLanguage": "en",
    "author": {
     "@type": "Person",
@@ -99,7 +99,7 @@
 
 <div class="answer">
   <b class="label">Short answer</b>
-  <p>SonicPlay plays FLAC, ALAC, WAV, AIFF, APE, WavPack, DSF and DFF, plus MP3, AAC/M4A, OGG Vorbis and Opus. PCM goes up to 768&nbsp;kHz and 32-bit, DSD up to DSD512. Through a USB DAC in bit-perfect mode, each file reaches the DAC at its own sample rate.</p>
+  <p>SonicPlay plays FLAC, ALAC, WAV, AIFF, APE, WavPack, DSF, DFF and SACD ISO images, plus MP3, AAC/M4A, OGG Vorbis and Opus. PCM goes up to 768&nbsp;kHz and 32-bit, DSD up to DSD512. Through a USB DAC in bit-perfect mode, each file reaches the DAC at its own sample rate.</p>
 </div>
 
 <h2 id="table">Supported formats</h2>
@@ -112,9 +112,10 @@
       <tr><td><strong>WAV</strong></td><td class="num">.wav</td><td><span class="tag l">Lossless</span></td><td>Uncompressed PCM, including 32-bit float. Tags and cover art are read.</td></tr>
       <tr><td><strong>AIFF</strong></td><td class="num">.aiff, .aif</td><td><span class="tag l">Lossless</span></td><td>Uncompressed PCM, common in Apple libraries. Tags and cover art are read.</td></tr>
       <tr><td><strong>APE</strong></td><td class="num">.ape</td><td><span class="tag l">Lossless</span></td><td>Monkey's Audio, 8 to 32-bit and float. See the compression-level note below.</td></tr>
-      <tr><td><strong>WavPack</strong></td><td class="num">.wv</td><td><span class="tag l">Lossless</span></td><td>Including hi-res files. Seeking works.</td></tr>
+      <tr><td><strong>WavPack</strong></td><td class="num">.wv</td><td><span class="tag l">Lossless</span></td><td>Including hi-res files and WavPack DSD. Seeking works.</td></tr>
       <tr><td><strong>DSF</strong></td><td class="num">.dsf</td><td><span class="tag d">DSD</span></td><td>DSD64 to DSD512, as native DSD, DoP or PCM. <a href="/dsd-on-android/">How DSD playback works</a>.</td></tr>
       <tr><td><strong>DFF</strong></td><td class="num">.dff</td><td><span class="tag d">DSD</span></td><td>As DSF. DST-compressed DFF files aren't supported.</td></tr>
+      <tr><td><strong>SACD ISO</strong></td><td class="num">.iso</td><td><span class="tag d">DSD</span></td><td>SACD disc images, including DST-compressed discs. Each track shows as its own song.</td></tr>
       <tr><td><strong>MP3</strong></td><td class="num">.mp3</td><td><span class="tag y">Compressed</span></td><td>Including files with very large embedded tags and covers.</td></tr>
       <tr><td><strong>AAC</strong></td><td class="num">.m4a, .mp4, .aac</td><td><span class="tag y">Compressed</span></td><td>iTunes and most store downloads.</td></tr>
       <tr><td><strong>OGG Vorbis</strong></td><td class="num">.ogg</td><td><span class="tag y">Compressed</span></td><td></td></tr>

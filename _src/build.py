@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "_src")
 SITE = "https://sonicplay.app"
 PLAY = "https://play.google.com/store/apps/details?id=com.sonicwave.player"
-UPDATED = "2026-12-13"
+UPDATED = "2026-12-19"
 
 # Order matters: it is the order of the "More guides" lists.
 GUIDES = ["usb-dac-android", "dsd-on-android", "formats"]

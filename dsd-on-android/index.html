@@ -38,8 +38,8 @@
    "url": "https://sonicplay.app/dsd-on-android/",
    "mainEntityOfPage": "https://sonicplay.app/dsd-on-android/",
    "image": "https://sonicplay.app/og-image.jpg",
-   "datePublished": "2026-12-13",
-   "dateModified": "2026-12-13",
+   "datePublished": "2026-12-19",
+   "dateModified": "2026-12-19",
    "inLanguage": "en",
    "author": {
     "@type": "Person",
@@ -152,14 +152,14 @@
   <table>
     <thead><tr><th>DSD output</th><th>What SonicPlay does</th></tr></thead>
     <tbody>
-      <tr><td><strong>Auto</strong></td><td>Decides per file. Uses native DSD on DACs where it has been tested. Uses DoP when the DAC declares a DSD mode and accepts that file's DoP rate. Otherwise converts to PCM, so a file the DAC can't take never comes out as noise or silence.</td></tr>
+      <tr><td><strong>Auto</strong></td><td>Decides per file. Uses native DSD on DACs where it has been tested. Elsewhere it uses DoP when the DAC declares a DSD mode and accepts that file's DoP rate, and native DSD for higher rates the DAC can only take natively. Otherwise converts to PCM, so a file the DAC can't take never comes out as noise or silence.</td></tr>
       <tr><td><strong>DoP</strong></td><td>Always sends DoP. Only choose this if you know your DAC supports DoP.</td></tr>
       <tr><td><strong>Native</strong></td><td>Sends the raw DSD stream to DACs that offer a native DSD interface. If a file can't be sent natively, it plays as PCM instead.</td></tr>
       <tr><td><strong>PCM</strong></td><td>Always converts DSD to PCM. Works with every DAC and output.</td></tr>
     </tbody>
   </table>
 </div>
-<p>Not sure what Auto will do with your DAC? With the DAC connected, SonicPlay shows it right under <span class="path">DSD output</span>, rate by rate, for example "native DSD for DSD64–DSD256 · PCM for DSD512".</p>
+<p>Not sure what Auto will do with your DAC? With the DAC connected, SonicPlay shows it right under <span class="path">DSD output</span>, rate by rate, for example "DoP for DSD64–DSD256 · native DSD for DSD512".</p>
 <p>Use different DACs? Each one can have its own DSD setting under <span class="path">Home → DAC configuration</span>, which overrides the main setting for that DAC only.</p>
 
 <h2 id="pcm-to-dsd">Play any song as DSD</h2>
@@ -195,7 +195,7 @@
   </details>
   <details>
     <summary>Can it play SACD ISO files?</summary>
-    <p>Not directly. Extract the ISO to DSF or DFF files first with a desktop tool, then copy those to your phone. DFF files compressed with DST, which some SACD rips use, aren't supported either; extract them without DST compression.</p>
+    <p>Yes. Copy the .iso file to your phone and each track appears in your library with the disc's titles. DST-compressed discs play too. SonicPlay plays the stereo area of the disc, or the multichannel one if there is no stereo area. DFF files compressed with DST still aren't supported; extract those without DST compression.</p>
   </details>
   <details>
     <summary>Is DSD better than high-resolution PCM?</summary>
